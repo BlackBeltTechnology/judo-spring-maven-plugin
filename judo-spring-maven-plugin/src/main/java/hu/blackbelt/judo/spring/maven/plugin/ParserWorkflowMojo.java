@@ -38,6 +38,7 @@ import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugin.descriptor.PluginDescriptor;
 import org.apache.maven.plugins.annotations.*;
 import org.apache.maven.project.MavenProject;
+import org.apache.maven.project.MavenProjectHelper;
 import org.codehaus.plexus.classworlds.realm.ClassRealm;
 import org.eclipse.aether.RepositorySystem;
 import org.eclipse.aether.RepositorySystemSession;
@@ -58,9 +59,11 @@ import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-@Mojo(name = "parser-workflow",
-		defaultPhase = LifecyclePhase.COMPILE,
-		requiresDependencyResolution = ResolutionScope.COMPILE)
+@Mojo(name = "parserWorkflow",
+		requiresProject = true,
+		defaultPhase = LifecyclePhase.GENERATE_SOURCES,
+		requiresDependencyResolution = ResolutionScope.RUNTIME)
+//@Execute(goal = "parser-workflow", phase = LifecyclePhase.GENERATE_SOURCES)
 public class ParserWorkflowMojo extends AbstractMojo {
 
 	@Parameter(defaultValue = "${project}", readonly = true, required = true)
@@ -68,6 +71,9 @@ public class ParserWorkflowMojo extends AbstractMojo {
 
 	@Component
 	public RepositorySystem repoSystem;
+
+	@Component
+	protected MavenProjectHelper projectHelper;
 
 	@Parameter(defaultValue = "${repositorySystemSession}", readonly = true, required = true)
 	public RepositorySystemSession repoSession;
@@ -376,7 +382,8 @@ public class ParserWorkflowMojo extends AbstractMojo {
 					throw new MojoFailureException("An error occurred during the execution phase of the workflow.", error);
 				}
 
-				project.addCompileSourceRoot();
+				project.addCompileSourceRoot(sdkOutputDirectory.getAbsolutePath());
+				projectHelper.addResource(project, destination.getParentFile().getAbsolutePath(), List.of("model/**"), null);
 			}
 		}
 	}

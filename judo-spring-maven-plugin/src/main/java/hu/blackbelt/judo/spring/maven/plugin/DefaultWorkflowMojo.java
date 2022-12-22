@@ -53,9 +53,9 @@ import java.util.stream.StreamSupport;
 
 import static hu.blackbelt.judo.meta.jsl.jsldsl.runtime.JslDslModel.LoadArguments.jslDslLoadArgumentsBuilder;
 
-@Mojo(name = "default-model-workflow",
-		defaultPhase = LifecyclePhase.COMPILE,
-		requiresDependencyResolution = ResolutionScope.COMPILE)
+//@Mojo(name = "default-model-workflow",
+//		defaultPhase = LifecyclePhase.COMPILE,
+//		requiresDependencyResolution = ResolutionScope.COMPILE)
 public class DefaultWorkflowMojo extends AbstractMojo {
 
 	final int BUFFER_SIZE = 4096;

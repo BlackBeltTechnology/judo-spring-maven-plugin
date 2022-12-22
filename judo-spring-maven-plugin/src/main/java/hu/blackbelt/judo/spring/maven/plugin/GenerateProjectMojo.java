@@ -33,9 +33,9 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 
-@Mojo(name = "process-model",
-        defaultPhase = LifecyclePhase.GENERATE_RESOURCES,
-        requiresDependencyResolution = ResolutionScope.COMPILE)
+//@Mojo(name = "process-model",
+//        defaultPhase = LifecyclePhase.GENERATE_RESOURCES,
+//        requiresDependencyResolution = ResolutionScope.COMPILE)
 public class GenerateProjectMojo extends AbstractMojo {
 
     final int BUFFER_SIZE = 4096;

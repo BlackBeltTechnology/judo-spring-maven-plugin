@@ -3,7 +3,11 @@
     <pluginExecution>
       <pluginExecutionFilter>
         <goals>
+          <!--
           <goal>process-model</goal>
+          <goal>default-model-workflow</goal>
+          -->
+          <goal>parserWorkflow</goal>
         </goals>
       </pluginExecutionFilter>
         <action>

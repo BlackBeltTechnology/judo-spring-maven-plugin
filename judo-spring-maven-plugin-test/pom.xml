@@ -50,7 +50,7 @@
                         <id>test-judo-spring-maven-plugin-process-model</id>
                         <phase>generate-test-resources</phase>
                         <goals>
-                            <goal>process-model</goal>
+                            <goal>parserWorkflow</goal>
                         </goals>
                         <configuration>
                         </configuration>
