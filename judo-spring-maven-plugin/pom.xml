@@ -64,7 +64,7 @@
 	<dependencies>
 		<dependency>
 			<groupId>hu.blackbelt.judo</groupId>
-			<artifactId>judo-spring-maven-engine</artifactId>
+			<artifactId>judo-spring-maven-plugin-engine</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 
@@ -76,6 +76,12 @@
 		<dependency>
 			<groupId>hu.blackbelt.judo.tatami</groupId>
 			<artifactId>judo-tatami-jsl-workflow</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>hu.blackbelt.judo.generator</groupId>
+			<artifactId>judo-psm-generator-engine</artifactId>
+			<version>${judo-psm-generator-version}</version>
 		</dependency>
 
 		<dependency>

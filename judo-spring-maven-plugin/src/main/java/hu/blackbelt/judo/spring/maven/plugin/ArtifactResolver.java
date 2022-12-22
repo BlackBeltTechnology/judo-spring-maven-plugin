@@ -20,6 +20,8 @@ package hu.blackbelt.judo.spring.maven.plugin;
  * #L%
  */
 
+import com.google.common.io.Files;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.NonNull;
 import lombok.SneakyThrows;
@@ -46,7 +48,11 @@ import org.eclipse.aether.resolution.ArtifactResult;
 import java.io.*;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.util.Collection;
 import java.util.List;
+import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Builder
 public class ArtifactResolver {
@@ -68,10 +74,10 @@ public class ArtifactResolver {
     @NonNull
     private Log log;
 
-    @SneakyThrows({MalformedURLException.class})
-    private URL getArtifactFile(Artifact artifact) {
-        return artifact.getFile().toURI().toURL();
-    }
+//    @SneakyThrows({MalformedURLException.class})
+//    private URL getArtifactFile(Artifact artifact) {
+//        return artifact.getFile().toURI().toURL();
+//    }
 
 
     /**
@@ -174,6 +180,47 @@ public class ArtifactResolver {
         return null;
     }
 
+    private static String get( String value, String defaultValue )
+    {
+        return ( value == null || value.length() <= 0 ) ? defaultValue : value;
+    }
+
+    private org.eclipse.aether.artifact.Artifact resolveArtifactFromDependencies(String coords, Collection artifacts) {
+        org.eclipse.aether.artifact.Artifact artifact = null;
+
+        Pattern p = Pattern.compile( "([^: ]+):([^: ]+)((:([^: ]*):([^: ]+))?:([^: ]+)?)?" );
+        Matcher m = p.matcher(coords);
+        if ( !m.matches() )
+        {
+            throw new IllegalArgumentException( "Bad artifact coordinates " + coords
+                    + ", expected format is <groupId>:<artifactId>[:<extension>:<classifier>][:<version>]" );
+        }
+        String groupId = m.group(1);
+        String artifactId = m.group(2);
+        String extension = get( m.group(4), "jar" );
+        String classifier = get( m.group(6), "" );
+        String version = get(m.group(7), "");
+
+
+        for (Object projectArtifact : artifacts) {
+            if (projectArtifact instanceof org.apache.maven.artifact.DefaultArtifact) {
+                org.apache.maven.artifact.DefaultArtifact defaultArtifact = (org.apache.maven.artifact.DefaultArtifact) projectArtifact;
+                if (defaultArtifact.getArtifactId().equals(artifactId)
+                        && defaultArtifact.getGroupId().equals(groupId)
+                        && (!defaultArtifact.hasClassifier() || defaultArtifact.getClassifier().equals(classifier))
+                        && defaultArtifact.getType().equals(extension)
+                ) {
+                    if (!version.isBlank() && version.equals(defaultArtifact.getVersion())) {
+                        log.warn("Version in defined coord: " + coords + " does not match with the dependency version in pom.xml: " +
+                                defaultArtifact.getVersion() + " - Pom version is used.");
+                    }
+                    artifact = new DefaultArtifact(groupId, artifactId, classifier, extension, defaultArtifact.getVersion());
+                }
+            }
+        }
+        return artifact;
+    }
+
     /**
      * Get the artifact result from the given url.
      * @param url
@@ -181,7 +228,14 @@ public class ArtifactResolver {
      * @throws MojoExecutionException
      */
     public ArtifactResult getArtifactResult(String url) throws MojoExecutionException {
-        org.eclipse.aether.artifact.Artifact artifact = new DefaultArtifact(url.toString().substring(4));
+        String coords = url.toString().substring(4);
+
+        org.eclipse.aether.artifact.Artifact artifact = resolveArtifactFromDependencies(coords, project.getArtifacts());
+
+        if (artifact == null) {
+            artifact = new DefaultArtifact(coords);
+        }
+
         ArtifactRequest req = new ArtifactRequest().setRepositories(this.repositories).setArtifact(artifact);
         ArtifactResult resolutionResult;
         try {
@@ -191,6 +245,133 @@ public class ArtifactResolver {
             throw new MojoExecutionException("Artifact " + url.toString() + " could not be resolved.", e);
         }
         return resolutionResult;
+    }
+
+
+    /**
+     * Get the artifact file from the given url.
+     *
+     * @param url
+     * @return
+     * @throws MojoExecutionException
+     */
+    public File getResolvedTemplateDirectory(String url) throws MojoExecutionException {
+        if (url.startsWith("mvn:")) {
+            String mvnUrl = url;
+            String subUrl = "";
+            if (mvnUrl.contains("!")) {
+                subUrl = mvnUrl.substring(mvnUrl.lastIndexOf("!") + 1);
+                mvnUrl = mvnUrl.substring(0, mvnUrl.lastIndexOf("!"));
+            }
+            ArtifactResult resolutionResult = getArtifactResult(mvnUrl);
+            // The file should exists, but we never know.
+            File file = resolutionResult.getArtifact().getFile();
+            if (file == null || !file.exists()) {
+                log.warn("Artifact " + url.toString() + " has no attached file. Its content will not be copied in the target model directory.");
+            }
+
+            if (!file.getName().toLowerCase().endsWith(".jar") &&
+                    !file.getName().toLowerCase().endsWith(".zip")) {
+                return file;
+            } else {
+                // Extract file from JAR or ZIP
+                File fileFromArchive = null;
+                try {
+                    if (subUrl.startsWith("/")) {
+                        subUrl = subUrl.substring(1);
+                    }
+                    fileFromArchive = extractArchive(file, subUrl);
+                } catch (IOException e) {
+                    throw new MojoExecutionException("Could not decompress: " + fileFromArchive.getAbsolutePath() + " file: " + fileFromArchive);
+                }
+                if (fileFromArchive == null || !fileFromArchive.exists()) {
+                    throw new MojoExecutionException("File " + subUrl + " does not exists in " + file.getAbsolutePath());
+                }
+                return fileFromArchive;
+            }
+        } else {
+            File file = new File(url);
+            if (file == null || !file.exists() || !file.isDirectory()) {
+                log.warn("Directory " + url.toString() + " does not existt.");
+            }
+            return file;
+        }
+    }
+
+    public File extractArchive(File archive, String path) throws IOException {
+        File targetDir = Files.createTempDir();
+        targetDir.mkdirs();
+        iterateArchive(archive, a -> {
+            ArchiveEntry archiveEntry = a.archiveEntry;
+            ArchiveInputStream archiveInputStream = a.archiveInputStream;
+
+            if (!archiveEntry.isDirectory() && archiveEntry.getName().startsWith(path)) {
+                String relPath = archiveEntry.getName().substring(path.length());
+                File outFile = new File(targetDir, relPath);
+                outFile.getParentFile().mkdirs();
+                int count;
+                byte data[] = new byte[BUFFER_SIZE];
+
+                try (FileOutputStream fos = new FileOutputStream(outFile, false);
+                     BufferedOutputStream dest = new BufferedOutputStream(fos, BUFFER_SIZE)) {
+                    while ((count = archiveInputStream.read(data, 0, BUFFER_SIZE)) != -1) {
+                        dest.write(data, 0, count);
+                    }
+                } catch (IOException e) {
+                    throw new RuntimeException("Could not extract: ", e);
+                }
+            }
+            return false;
+        });
+        return targetDir;
+    }
+
+    @AllArgsConstructor
+    class ArchiveTuplet {
+        ArchiveEntry archiveEntry;
+        ArchiveInputStream archiveInputStream;
+    }
+
+    public void iterateArchive(File archive, Function<ArchiveTuplet, Boolean> callOnArchiveEntry) throws IOException {
+        CompressorInputStream compressorInputStream = null;
+        ArchiveInputStream archiveInputStream = null;
+        try {
+            if (archive.getName().toLowerCase().endsWith(".tgz") || archive.getName().toLowerCase().endsWith(".tar.gz")) {
+                compressorInputStream = new GzipCompressorInputStream(new FileInputStream(archive));
+                archiveInputStream = new TarArchiveInputStream(compressorInputStream);
+            } else if (archive.getName().toLowerCase().endsWith(".zip") || archive.getName().toLowerCase().endsWith(".jar")) {
+                archiveInputStream = new ZipArchiveInputStream(new FileInputStream(archive));
+            } else if (archive.getName().toLowerCase().endsWith(".bz2") || archive.getName().toLowerCase().endsWith(".tar.bzip2")) {
+                compressorInputStream = new BZip2CompressorInputStream(new FileInputStream(archive));
+                archiveInputStream = new TarArchiveInputStream(compressorInputStream);
+            }
+
+            if (archiveInputStream == null) {
+                throw new IOException("Could not open: " + archive.getAbsolutePath());
+            }
+            if (archiveInputStream != null) {
+                ArchiveEntry entry;
+                while ((entry = archiveInputStream.getNextEntry()) != null) {
+                    if (callOnArchiveEntry.apply(new ArchiveTuplet(entry, archiveInputStream))) {
+                        return;
+                    }
+                }
+            }
+        } finally {
+            if (compressorInputStream != null) {
+                try {
+                    compressorInputStream.close();
+                } catch (Exception e) {
+                }
+            }
+
+            if (archiveInputStream != null) {
+                try {
+                    archiveInputStream.close();
+                } catch (Exception e) {
+                }
+            }
+        }
     }
 
 }

@@ -20,11 +20,17 @@ package hu.blackbelt.judo.spring.maven.plugin;
  * #L%
  */
 
+import hu.blackbelt.judo.generator.commons.TemplateHelperFinder;
 import hu.blackbelt.judo.meta.jsl.jsldsl.ModelDeclaration;
 import hu.blackbelt.judo.meta.jsl.jsldsl.runtime.JslDslModel;
 import hu.blackbelt.judo.meta.jsl.runtime.JslParseException;
 import hu.blackbelt.judo.meta.jsl.runtime.JslParser;
 import hu.blackbelt.judo.meta.jsl.runtime.JslStreamSource;
+import hu.blackbelt.judo.meta.psm.PsmUtils;
+import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
+import hu.blackbelt.judo.meta.psm.support.PsmModelResourceSupport;
+import hu.blackbelt.judo.psm.generator.engine.PsmGenerator;
+import hu.blackbelt.judo.psm.generator.engine.PsmGeneratorParameter;
 import hu.blackbelt.judo.tatami.jsl.workflow.DefaultWorkflow;
 import hu.blackbelt.judo.tatami.jsl.workflow.DefaultWorkflowSave;
 import hu.blackbelt.judo.tatami.jsl.workflow.DefaultWorkflowSetupParameters;
@@ -52,18 +58,27 @@ import org.eclipse.xtext.validation.IResourceValidator;
 import org.eclipse.xtext.validation.Issue;
 
 import java.io.*;
-import java.net.MalformedURLException;
-import java.net.URL;
-import java.net.URLClassLoader;
+import java.net.*;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+
+import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.LoadArguments.psmLoadArgumentsBuilder;
+import static java.util.Optional.of;
 
 @Mojo(name = "transformerWorkflow",
 		requiresProject = true,
 		defaultPhase = LifecyclePhase.GENERATE_SOURCES,
 		requiresDependencyResolution = ResolutionScope.RUNTIME)
 public class TransformerWorkflowMojo extends AbstractMojo {
+
+	/*
+	                <configuration>
+                    <destination>${basedir}/target/generated-sources/model</destination>
+                </configuration>
+
+	 */
 
 	@Parameter(defaultValue = "${project}", readonly = true, required = true)
 	public MavenProject project;
@@ -89,35 +104,14 @@ public class TransformerWorkflowMojo extends AbstractMojo {
 	@Parameter(property = "modelNames")
 	public List<String> modelNames;
 
-	@Parameter(property = "boolean", defaultValue = "false")
-	public Boolean useDependencies = false;
-
-	@Parameter(property = "createSdkJar", defaultValue = "false")
-	public Boolean createSdkJar = false;
-
-	@Parameter(property = "compileSdk", defaultValue = "false")
-	public Boolean compileSdk = false;
+	@Parameter(property = "boolean", defaultValue = "true")
+	public Boolean scanDependencies = false;
 
 	@Parameter(property = "sdkOutputDirectory")
 	private File sdkOutputDirectory = null;
 
-	@Parameter(property = "sdkPackagePrefix")
+	@Parameter(property = "sdkPackagePrefix", defaultValue = "${project.groupId}")
 	private String sdkPackagePrefix = null;
-
-	@Parameter(property = "sdkAddSourceToJar", defaultValue = "true")
-	private Boolean sdkAddSourceToJar = true;
-
-	@Parameter(property = "generateSdk", defaultValue = "true")
-	private Boolean generateSdk = true;
-
-	@Parameter(property = "generateSdkInternal", defaultValue = "true")
-	private Boolean generateSdkInternal = true;
-
-	@Parameter(property = "generateSdkGuice", defaultValue = "false")
-	private Boolean generateSdkGuice = false;
-
-	@Parameter(property = "generateSdkSpring", defaultValue = "false")
-	private Boolean generateSdkSpring = false;
 
 	@Parameter(property = "generateOptionalTypes", defaultValue = "true")
 	private Boolean generateOptionalTypes = true;
@@ -142,9 +136,6 @@ public class TransformerWorkflowMojo extends AbstractMojo {
 
 	@Parameter(property = "ignoreRdbms2Liquibase", defaultValue = "false")
 	public Boolean ignoreRdbms2Liquibase = false;
-
-	@Parameter(property = "ignoreAsm2sdk", defaultValue = "false")
-	public Boolean ignoreAsm2sdk = false;
 
 	@Parameter(property = "ignoreAsm2Expression", defaultValue = "false")
 	public Boolean ignoreAsm2Expression = false;
@@ -175,6 +166,26 @@ public class TransformerWorkflowMojo extends AbstractMojo {
 
 	@Parameter(property = "saveModels", defaultValue = "true")
 	public Boolean saveModels = true;
+
+	@Parameter(property = "helpers")
+	private List<String> helpers = new ArrayList<>();
+
+
+	@Parameter(property="templateParameters", required = false, readonly = true)
+	private HashMap<String, String> templateParameters;
+
+	@Parameter(property="contextAccessor", required = false, readonly = true)
+	private String contextAccessor;
+
+	@Parameter(property = "uris", defaultValue =
+			"mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-api," +
+			"mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-impl," +
+			"mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-spring")
+
+	private List<String> uris = new ArrayList<>();
+
+	@Parameter(property = "actors")
+	private List<String> actors;
 
 	Set<URL> classPathUrls = new HashSet<>();
 
@@ -233,7 +244,7 @@ public class TransformerWorkflowMojo extends AbstractMojo {
 		Collection<String> sourceFiles = new ArrayList<>();
 
 		Pattern searchPattern = Pattern.compile(".*\\.jsl$");
-		if (useDependencies) {
+		if (scanDependencies) {
 			sourceFiles.addAll(ResourceList.getResources(getLog(), classPathUrls, searchPattern ));
 		}
 
@@ -332,7 +343,7 @@ public class TransformerWorkflowMojo extends AbstractMojo {
 								.ignorePsm2Asm(ignorePsm2Asm)
 								.ignorePsm2Measure(ignorePsm2Measure)
 								.ignoreAsm2Rdbms(ignoreAsm2Rdbms)
-								.ignoreAsm2sdk(ignoreAsm2sdk)
+								.ignoreAsm2sdk(true)
 								.ignoreAsm2Expression(ignoreAsm2Expression)
 								.ignoreRdbms2Liquibase(ignoreRdbms2Liquibase)
 								.ignorePsm2AsmTrace(ignorePsm2AsmTrace)
@@ -341,17 +352,7 @@ public class TransformerWorkflowMojo extends AbstractMojo {
 								.ignoreJsl2PsmTrace(ignoreJsl2PsmTrace)
 								.validateModels(validateModels)
 								.modelName(modelName)
-								.dialectList(dialects)
-								.compileSdk(compileSdk)
-								.createSdkJar(createSdkJar)
-								.sdkOutputDirectory(sdkOutputDirectory)
-								.sdkPackagePrefix(packagePrefix)
-								.addSourceToJar(sdkAddSourceToJar)
-								.generateSdk(generateSdk)
-								.generateInternal(generateSdkInternal)
-								.generateGuice(generateSdkGuice)
-								.generateSpring(generateSdkSpring)
-								.generateOptionalTypes(generateOptionalTypes);
+								.dialectList(dialects);
 
 				defaultWorkflow = new DefaultWorkflow(parameters);
 
@@ -381,9 +382,114 @@ public class TransformerWorkflowMojo extends AbstractMojo {
 					throw new MojoFailureException("An error occurred during the execution phase of the workflow.", error);
 				}
 
+				PsmModel psmModel = defaultWorkflow.getTransformationContext().getByClass(PsmModel.class)
+						.orElseThrow(() -> new IllegalArgumentException("PSM Model does not found in transformation context"));
+
+				try {
+					executeSdkCodegeneratopm(psmModel, artifactResolver, sdkOutputDirectory);
+				} catch (IOException | PsmModel.PsmValidationException e) {
+					throw new MojoFailureException("An error occurred during the execution phase of the sdk code generation.", e);
+				}
+
 				project.addCompileSourceRoot(sdkOutputDirectory.getAbsolutePath());
 				projectHelper.addResource(project, destination.getParentFile().getAbsolutePath(), List.of("model/**"), null);
 			}
 		}
 	}
+
+	public void executeSdkCodegeneratopm(PsmModel psmModel, ArtifactResolver artifactResolver, File sdkOutputDirectory) throws MojoExecutionException, MojoFailureException, IOException, PsmModel.PsmValidationException {
+
+		HashMap effectiveTemplateParameters = new HashMap();
+		effectiveTemplateParameters.put("generateOptionalTypes", "true");
+		effectiveTemplateParameters.put("generatePayloadValidator", "true");
+		effectiveTemplateParameters.put("apiPrefix", sdkPackagePrefix + ".api");
+		effectiveTemplateParameters.put("implPrefix", sdkPackagePrefix + ".impl");
+		effectiveTemplateParameters.put("springPrefix", sdkPackagePrefix + ".spring");
+
+		effectiveTemplateParameters.putAll(templateParameters);
+
+		try {
+			LinkedHashMap<String, URI> uriMap = new LinkedHashMap<>();
+			if (uris != null) {
+				for (String uri : uris) {
+					uriMap.put(uri, artifactResolver.getResolvedTemplateDirectory(uri).toURI());
+				}
+			}
+
+			Collection<Class> resolvedHelpers = new HashSet<>();
+			for (String helperClass : helpers) {
+				try {
+					Class clazz = Thread.currentThread().getContextClassLoader().loadClass(helperClass);
+					resolvedHelpers.add(clazz);
+				} catch (Exception e) {
+					getLog().error("Could not load helper class: " + helperClass);
+				}
+			}
+
+			AtomicReference<Class> contextAccessorClass = new AtomicReference<>();
+
+			if (scanDependencies) {
+				getLog().info("Scanning classpath for helpers...");
+				try {
+					Collection<Class> scannedHelpers = TemplateHelperFinder.collectHelpersAsClass(Thread.currentThread().getContextClassLoader());
+					for (Class helper : scannedHelpers) {
+						getLog().info("Helper found: " + helper.getName());
+					}
+					if (scannedHelpers.size() == 0) {
+						getLog().warn("No class with @TemplateHelper found");
+					}
+					resolvedHelpers.addAll(scannedHelpers);
+				} catch (IOException e) {
+					throw new MojoExecutionException("Could not scan dependencies", e);
+				}
+
+				if (contextAccessor == null || contextAccessor.isBlank()) {
+					TemplateHelperFinder.findContextAccessorAsClass(Thread.currentThread().getContextClassLoader()).ifPresent(c -> {
+						getLog().info("ContextAccessor class found: " + c.getName());
+						contextAccessorClass.set(c);
+					});
+				}
+			}
+
+			if (contextAccessor != null && !"".equals(contextAccessor.trim())) {
+				try {
+					contextAccessorClass.set(Thread.currentThread().getContextClassLoader().loadClass(contextAccessor));
+				} catch (Exception e) {
+					throw new IllegalArgumentException("Could not load contextAccessor class: " + contextAccessor, e);
+				}
+			}
+
+			Map<String, Object> extras = project.getProperties().entrySet().stream().collect(
+					Collectors.toMap(
+							e -> String.valueOf(e.getKey()),
+							e -> e.getValue(),
+							(prev, next) -> next, HashMap::new
+					));
+
+			extras.putAll(repoSession.getConfigProperties());
+			extras.putAll(effectiveTemplateParameters);
+
+			PsmGenerator.generateToDirectory(PsmGeneratorParameter.psmGeneratorParameter()
+					.generatorContext(PsmGenerator.createGeneratorContext(
+							PsmGenerator.CreateGeneratorContextArgument.builder()
+									.psmModel(psmModel)
+									.descriptorName("psm-sdk-core")
+									.uris(uriMap)
+									.helpers(resolvedHelpers)
+									.contextAccessor(contextAccessorClass.get())
+									.build()))
+					.targetDirectoryResolver(() -> sdkOutputDirectory)
+					.extraContextVariables(() -> extras)
+					.actorTypeTargetDirectoryResolver(a -> sdkOutputDirectory)
+					.actorTypePredicate(a -> actors == null || actors.isEmpty() || actors.contains(PsmUtils.namespaceToString(a.getNamespace()) + "::" + a.getName())));
+
+		} catch (URISyntaxException e) {
+			throw new MojoExecutionException("Invalid URL: ", e);
+		} catch (IOException e) {
+			throw new MojoExecutionException("IO Error: ", e);
+		} catch (Exception e) {
+			throw new MojoExecutionException("Unknown exception: ", e);
+		}
+	}
+
 }
