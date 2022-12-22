@@ -59,12 +59,11 @@ import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-@Mojo(name = "parserWorkflow",
+@Mojo(name = "transformerWorkflow",
 		requiresProject = true,
 		defaultPhase = LifecyclePhase.GENERATE_SOURCES,
 		requiresDependencyResolution = ResolutionScope.RUNTIME)
-//@Execute(goal = "parser-workflow", phase = LifecyclePhase.GENERATE_SOURCES)
-public class ParserWorkflowMojo extends AbstractMojo {
+public class TransformerWorkflowMojo extends AbstractMojo {
 
 	@Parameter(defaultValue = "${project}", readonly = true, required = true)
 	public MavenProject project;
@@ -179,7 +178,7 @@ public class ParserWorkflowMojo extends AbstractMojo {
 
 	Set<URL> classPathUrls = new HashSet<>();
 
-	public ParserWorkflowMojo() {
+	public TransformerWorkflowMojo() {
 	}
 
 	private void setContextClassLoader() throws DependencyResolutionRequiredException, MalformedURLException {
@@ -202,7 +201,7 @@ public class ParserWorkflowMojo extends AbstractMojo {
 		getLog().debug("Set urls for URLClassLoader: " + Arrays.asList(urlsForClassLoader));
 
 		// need to define parent classloader which knows all dependencies of the plugin
-		ClassLoader classLoader = new URLClassLoader(urlsForClassLoader, ParserWorkflowMojo.class.getClassLoader());
+		ClassLoader classLoader = new URLClassLoader(urlsForClassLoader, TransformerWorkflowMojo.class.getClassLoader());
 		Thread.currentThread().setContextClassLoader(classLoader);
 	}
 

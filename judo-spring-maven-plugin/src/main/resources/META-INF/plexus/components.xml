@@ -8,12 +8,12 @@
                 <id>judo-spring</id>
                 <phases>
                     <generate-sources>
-                        hu.blackbelt.judo:judo-spring-maven-plugin:${project.version}:parserWorkflow
+                        hu.blackbelt.judo:judo-spring-maven-plugin:${project.version}:transformerWorkflow
                     </generate-sources>
                 </phases>
                 <default-phases>
                     <generate-sources>
-                        hu.blackbelt.judo:judo-spring-maven-plugin:${project.version}:parserWorkflow
+                        hu.blackbelt.judo:judo-spring-maven-plugin:${project.version}:transformerWorkflow
                     </generate-sources>
                 </default-phases>
             </configuration>
