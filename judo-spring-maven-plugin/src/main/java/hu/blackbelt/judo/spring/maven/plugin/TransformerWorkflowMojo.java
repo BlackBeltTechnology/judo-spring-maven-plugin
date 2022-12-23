@@ -22,13 +22,13 @@ package hu.blackbelt.judo.spring.maven.plugin;
 
 import hu.blackbelt.judo.generator.commons.TemplateHelperFinder;
 import hu.blackbelt.judo.meta.jsl.jsldsl.ModelDeclaration;
+import hu.blackbelt.judo.meta.jsl.jsldsl.ModelImportDeclaration;
 import hu.blackbelt.judo.meta.jsl.jsldsl.runtime.JslDslModel;
 import hu.blackbelt.judo.meta.jsl.runtime.JslParseException;
 import hu.blackbelt.judo.meta.jsl.runtime.JslParser;
 import hu.blackbelt.judo.meta.jsl.runtime.JslStreamSource;
 import hu.blackbelt.judo.meta.psm.PsmUtils;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
-import hu.blackbelt.judo.meta.psm.support.PsmModelResourceSupport;
 import hu.blackbelt.judo.psm.generator.engine.PsmGenerator;
 import hu.blackbelt.judo.psm.generator.engine.PsmGeneratorParameter;
 import hu.blackbelt.judo.tatami.jsl.workflow.DefaultWorkflow;
@@ -56,6 +56,9 @@ import org.eclipse.xtext.util.CancelIndicator;
 import org.eclipse.xtext.validation.CheckMode;
 import org.eclipse.xtext.validation.IResourceValidator;
 import org.eclipse.xtext.validation.Issue;
+import org.jgrapht.Graph;
+import org.jgrapht.graph.DefaultEdge;
+import org.jgrapht.graph.SimpleGraph;
 
 import java.io.*;
 import java.net.*;
@@ -64,21 +67,11 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.LoadArguments.psmLoadArgumentsBuilder;
-import static java.util.Optional.of;
-
 @Mojo(name = "transformerWorkflow",
 		requiresProject = true,
 		defaultPhase = LifecyclePhase.GENERATE_SOURCES,
 		requiresDependencyResolution = ResolutionScope.RUNTIME)
 public class TransformerWorkflowMojo extends AbstractMojo {
-
-	/*
-	                <configuration>
-                    <destination>${basedir}/target/generated-sources/model</destination>
-                </configuration>
-
-	 */
 
 	@Parameter(defaultValue = "${project}", readonly = true, required = true)
 	public MavenProject project;
@@ -146,7 +139,13 @@ public class TransformerWorkflowMojo extends AbstractMojo {
 	@Parameter(property = "modelVersion", defaultValue = "${project.version}")
 	public String modelVersion;
 
-	@Parameter(property = "dialects", defaultValue = "hsqldb,postgresql")
+	@Parameter(property = "srcModelTarget", defaultValue = "${project.basedir}/target/classes/model")
+	public File srcModelTarget;
+
+	@Parameter(property = "liquibaseFile", defaultValue = "${project.basedir}/target/classes/db/changelog/db.changelog-master.yaml")
+	public File liquibaseFile;
+
+	@Parameter(property = "dialects", defaultValue = "")
 	public List<String> dialects;
 
 	@Parameter(property = "runInParallel", defaultValue = "true")
@@ -241,11 +240,182 @@ public class TransformerWorkflowMojo extends AbstractMojo {
 			throw new MojoExecutionException("Failed to set classloader", e);
 		}
 
+		List<File> jslFiles = resolveJslFiles(artifactResolver);
+		if (jslFiles.isEmpty()) {
+			getLog().warn("No JSL files presented to process");
+		}
+
+		XtextResourceSet resourceSet = JslParser.loadJslFromFile(jslFiles);
+		Collection<ModelDeclaration> allModelDeclcarations = JslParser.getAllModelDeclarationFromXtextResourceSet(resourceSet);
+
+		Collection<String> effectiveModelsNames = calculateEffectiveModelDeclarations(allModelDeclcarations);
+		Collection<ModelDeclaration> effectiveModels = allModelDeclcarations.stream().filter(m -> effectiveModelsNames.contains(m.getName())).collect(Collectors.toList());
+
+		checkErrors(effectiveModels);
+
+		for (ModelDeclaration modelDeclaration : effectiveModels) {
+			String modelName = modelDeclaration.getName();
+			JslDslModel jslDslModel = JslParser.getModelFromStreamSources(
+					modelName,
+					JslParser.collectReferencedModelDeclarations(modelDeclaration, allModelDeclcarations).stream().map(d -> d.eResource().getURI())
+							.map(s -> new File(s.toString()).toURI())
+							.map(s -> {
+								try {
+									return new JslStreamSource(s.toURL().openStream(), org.eclipse.emf.common.util.URI.createURI("platform:/" + s.getPath()));
+								} catch (IOException e) {
+									throw new RuntimeException("Could not open stream: " + s);
+								}
+							})
+							.collect(Collectors.toList()));
+
+			DefaultWorkflow defaultWorkflow;
+			File sdkOutputDirectory = calculateSdkOutput(modelName);
+
+			Set<String> dialectsSet = calculateDialects(artifactResolver);
+			generateLiquibaseFile(modelName, dialectsSet);
+
+			DefaultWorkflowSetupParameters.DefaultWorkflowSetupParametersBuilder parameters =
+					DefaultWorkflowSetupParameters
+							.defaultWorkflowSetupParameters()
+							.modelVersion(modelVersion)
+							.runInParallel(runInParallel)
+							.enableMetrics(enableMetrics)
+							.ignoreJsl2Psm(ignoreJsl2Psm)
+							.ignorePsm2Asm(ignorePsm2Asm)
+							.ignorePsm2Measure(ignorePsm2Measure)
+							.ignoreAsm2Rdbms(ignoreAsm2Rdbms)
+							.ignoreAsm2sdk(true)
+							.ignoreAsm2Expression(ignoreAsm2Expression)
+							.ignoreRdbms2Liquibase(ignoreRdbms2Liquibase)
+							.ignorePsm2AsmTrace(ignorePsm2AsmTrace)
+							.ignoreAsm2RdbmsTrace(ignoreAsm2RdbmsTrace)
+							.ignorePsm2MeasureTrace(ignorePsm2MeasureTrace)
+							.ignoreJsl2PsmTrace(ignoreJsl2PsmTrace)
+							.validateModels(validateModels)
+							.modelName(modelName)
+							.dialectList(dialectsSet.stream().collect(Collectors.toList()));
+
+			defaultWorkflow = new DefaultWorkflow(parameters);
+
+			WorkflowHelper workflowHelper = new WorkflowHelper(defaultWorkflow);
+
+			workflowHelper.loadJslModel(modelName, jslDslModel, null);
+
+			Exception error = null;
+			try {
+				defaultWorkflow.startDefaultWorkflow();
+			} catch (IllegalStateException e) {
+				error = e;
+			}
+
+			if (destination != null && (error != null || saveModels)) {
+				destination.mkdirs();
+				try {
+					DefaultWorkflowSave.saveModels(defaultWorkflow.getTransformationContext(), destination, dialectsSet.stream().collect(Collectors.toList()));
+				} catch (Exception e) {
+					if (error != null) {
+						throw new MojoFailureException("An error occurred during the execution phase of the workflow.", error);
+					}
+					throw new MojoFailureException("An error occurred during the saving phase of the workflow.", e);
+				}
+			}
+			if (error != null) {
+				throw new MojoFailureException("An error occurred during the execution phase of the workflow.", error);
+			}
+
+			PsmModel psmModel = defaultWorkflow.getTransformationContext().getByClass(PsmModel.class)
+					.orElseThrow(() -> new IllegalArgumentException("PSM Model does not found in transformation context"));
+
+			try {
+				generateSdk(psmModel, artifactResolver, sdkOutputDirectory);
+			} catch (IOException | PsmModel.PsmValidationException e) {
+				throw new MojoFailureException("An error occurred during the execution phase of the sdk code generation.", e);
+			}
+
+			project.addCompileSourceRoot(sdkOutputDirectory.getAbsolutePath());
+			projectHelper.addResource(project, destination.getParentFile().getAbsolutePath(), List.of("model/**"), null);
+		}
+	}
+
+	private void checkErrors(Collection<ModelDeclaration> modulesToProcess) throws MojoExecutionException {
+		final List<Issue> errors = new ArrayList<>();
+
+		for (ModelDeclaration modelDeclaration : modulesToProcess) {
+			XtextResource jslResource = (XtextResource) modelDeclaration.eResource();
+			final IResourceValidator validator = jslResource.getResourceServiceProvider().getResourceValidator();
+			errors.addAll(validator.validate(jslResource, CheckMode.ALL, CancelIndicator.NullImpl)
+					.stream().filter(i -> i.getSeverity() == Severity.ERROR).collect(Collectors.toList()));
+		}
+
+		try {
+			if (errors.size() > 0) {
+				throw new JslParseException(errors);
+			}
+		} catch (JslParseException e) {
+			throw new MojoExecutionException("Model errors", e);
+		}
+	}
+
+	private File calculateSdkOutput(String modelName) {
+		File sdkOutputDirectory = this.sdkOutputDirectory;
+		if (destination != null && this.sdkOutputDirectory == null) {
+			sdkOutputDirectory = new File(new File(destination, "sdk"), modelName.replaceAll("::", "_"));
+			sdkOutputDirectory.mkdirs();
+		}
+		return sdkOutputDirectory;
+	}
+
+	private Set<String> calculateDialects(ArtifactResolver artifactResolver) throws MojoExecutionException {
+		Set<String> dialectsSet = new HashSet<>();
+		if (hasHsqldbDependency(artifactResolver)) {
+			dialectsSet.add("hsqldb");
+		}
+		if (hasPostgresqlDependency(artifactResolver)) {
+			dialectsSet.add("postgresql");
+		}
+		return dialectsSet;
+	}
+
+	private void generateLiquibaseFile(String modelName, Set<String> dialectsSet) throws MojoExecutionException {
+		if (liquibaseFile != null) {
+			String changeLogName = "";
+			if (dialectsSet.size() == 1) {
+				changeLogName = "classpath:model/" + modelName + "-liquibase_" + dialectsSet.stream().findAny().get() + ".changelog.xml";
+			} else if (dialectsSet.contains("hsqldb")) {
+				changeLogName = "classpath:model/" + modelName + "-liquibase_hsqldb.changelog.xml";
+			}
+			StringBuilder sb = new StringBuilder();
+			sb.append(
+					"databaseChangeLog:\n" +
+							"  - include:\n" +
+							"      file: \"" + changeLogName + "\"");
+
+			liquibaseFile.getParentFile().mkdirs();
+			generateFile(sb.toString(), liquibaseFile);
+		}
+	}
+
+	private List<File> resolveJslFiles(ArtifactResolver artifactResolver) throws MojoExecutionException {
+		List<File> jslFiles = new ArrayList<>();
+
+		for (String sourceUrl : getJslSourceFiles(artifactResolver)) {
+			try {
+				jslFiles.add(artifactResolver.getArtifact(sourceUrl));
+			} catch (Exception e) {
+				getLog().error("Could not add JSL file: " + sourceUrl);
+			}
+		}
+		return jslFiles;
+	}
+
+	private Collection<String> getJslSourceFiles(ArtifactResolver artifactResolver) throws MojoExecutionException {
 		Collection<String> sourceFiles = new ArrayList<>();
 
 		Pattern searchPattern = Pattern.compile(".*\\.jsl$");
 		if (scanDependencies) {
-			sourceFiles.addAll(ResourceList.getResources(getLog(), classPathUrls, searchPattern ));
+			sourceFiles.addAll(ResourceList.getResources(getLog(), classPathUrls, searchPattern )
+					.stream().filter(r -> !r.startsWith(srcModelTarget.getAbsolutePath()))
+					.collect(Collectors.toList()));
 		}
 
 		if (sources != null && sources.size() > 0) {
@@ -257,154 +427,50 @@ public class TransformerWorkflowMojo extends AbstractMojo {
 				}
 			}
 		}
-
-		List<File> jslFiles = new ArrayList<>();
-
-		for (String sourceUrl : sourceFiles) {
-			try {
-				jslFiles.add(artifactResolver.getArtifact(sourceUrl));
-			} catch (Exception e) {
-				getLog().error("Could not add JSL file: " + sourceUrl);
-			}
-		}
-
-		if (jslFiles.isEmpty()) {
-			getLog().warn("No JSL files presented to process");
-		}
-
-		XtextResourceSet resourceSet = JslParser.loadJslFromFile(jslFiles);
-		Collection<ModelDeclaration> allModelDeclcarations = JslParser.getAllModelDeclarationFromXtextResourceSet(resourceSet);
-		final List<Issue> errors = new ArrayList<>();
-
-		for (ModelDeclaration modelDeclaration : allModelDeclcarations) {
-			boolean process = true;
-			if (modelNames != null && modelNames.size() > 0) {
-				process = modelNames.contains(modelDeclaration.getName());
-			}
-			if (process) {
-				XtextResource jslResource = (XtextResource) modelDeclaration.eResource();
-				final IResourceValidator validator = jslResource.getResourceServiceProvider().getResourceValidator();
-				errors.addAll(validator.validate(jslResource, CheckMode.ALL, CancelIndicator.NullImpl)
-						.stream().filter(i -> i.getSeverity() == Severity.ERROR).collect(Collectors.toList()));
-			}
-		}
-
-		try {
-			if (errors.size() > 0) {
-				throw new JslParseException(errors);
-			}
-		} catch (JslParseException e) {
-			throw new MojoExecutionException("Model errors", e);
-		}
-
-		for (ModelDeclaration modelDeclaration : allModelDeclcarations) {
-			boolean process = true;
-			if (modelNames != null && modelNames.size() > 0) {
-				process = modelNames.contains(modelDeclaration.getName());
-			}
-
-			if (process) {
-				String modelName = modelDeclaration.getName();
-				JslDslModel jslDslModel = JslParser.getModelFromStreamSources(
-						modelName,
-						JslParser.collectReferencedModelDeclarations(modelDeclaration, allModelDeclcarations).stream().map(d -> d.eResource().getURI())
-								.map(s -> new File(s.toString()).toURI())
-								.map(s -> {
-									try {
-										return new JslStreamSource(s.toURL().openStream(), org.eclipse.emf.common.util.URI.createURI("platform:/" + s.getPath()));
-									} catch (IOException e) {
-										throw new RuntimeException("Could not open stream: " + s);
-									}
-								})
-								.collect(Collectors.toList()));
-
-				DefaultWorkflow defaultWorkflow;
-				File sdkOutputDirectory = this.sdkOutputDirectory;
-				if (destination != null && this.sdkOutputDirectory == null) {
-					sdkOutputDirectory = new File(new File(destination, "sdk"), modelName.replaceAll("::", "_"));
-					sdkOutputDirectory.mkdirs();
-				}
-
-				String packagePrefix = sdkPackagePrefix;
-				if (packagePrefix == null) {
-					packagePrefix = "";
-				} else if (!packagePrefix.endsWith(".")) {
-					packagePrefix = packagePrefix + ".";
-				}
-				packagePrefix = packagePrefix + modelName.replaceAll("::", ".").toLowerCase() + ".";
-
-				DefaultWorkflowSetupParameters.DefaultWorkflowSetupParametersBuilder parameters =
-						DefaultWorkflowSetupParameters
-								.defaultWorkflowSetupParameters()
-								.modelVersion(modelVersion)
-								.runInParallel(runInParallel)
-								.enableMetrics(enableMetrics)
-								.ignoreJsl2Psm(ignoreJsl2Psm)
-								.ignorePsm2Asm(ignorePsm2Asm)
-								.ignorePsm2Measure(ignorePsm2Measure)
-								.ignoreAsm2Rdbms(ignoreAsm2Rdbms)
-								.ignoreAsm2sdk(true)
-								.ignoreAsm2Expression(ignoreAsm2Expression)
-								.ignoreRdbms2Liquibase(ignoreRdbms2Liquibase)
-								.ignorePsm2AsmTrace(ignorePsm2AsmTrace)
-								.ignoreAsm2RdbmsTrace(ignoreAsm2RdbmsTrace)
-								.ignorePsm2MeasureTrace(ignorePsm2MeasureTrace)
-								.ignoreJsl2PsmTrace(ignoreJsl2PsmTrace)
-								.validateModels(validateModels)
-								.modelName(modelName)
-								.dialectList(dialects);
-
-				defaultWorkflow = new DefaultWorkflow(parameters);
-
-				WorkflowHelper workflowHelper = new WorkflowHelper(defaultWorkflow);
-
-				workflowHelper.loadJslModel(modelName, jslDslModel, null);
-
-				Exception error = null;
-				try {
-					defaultWorkflow.startDefaultWorkflow();
-				} catch (IllegalStateException e) {
-					error = e;
-				}
-
-				if (destination != null && (error != null || saveModels)) {
-					destination.mkdirs();
-					try {
-						DefaultWorkflowSave.saveModels(defaultWorkflow.getTransformationContext(), destination, dialects);
-					} catch (Exception e) {
-						if (error != null) {
-							throw new MojoFailureException("An error occurred during the execution phase of the workflow.", error);
-						}
-						throw new MojoFailureException("An error occurred during the saving phase of the workflow.", e);
-					}
-				}
-				if (error != null) {
-					throw new MojoFailureException("An error occurred during the execution phase of the workflow.", error);
-				}
-
-				PsmModel psmModel = defaultWorkflow.getTransformationContext().getByClass(PsmModel.class)
-						.orElseThrow(() -> new IllegalArgumentException("PSM Model does not found in transformation context"));
-
-				try {
-					executeSdkCodegeneratopm(psmModel, artifactResolver, sdkOutputDirectory);
-				} catch (IOException | PsmModel.PsmValidationException e) {
-					throw new MojoFailureException("An error occurred during the execution phase of the sdk code generation.", e);
-				}
-
-				project.addCompileSourceRoot(sdkOutputDirectory.getAbsolutePath());
-				projectHelper.addResource(project, destination.getParentFile().getAbsolutePath(), List.of("model/**"), null);
-			}
-		}
+		return sourceFiles;
 	}
 
-	public void executeSdkCodegeneratopm(PsmModel psmModel, ArtifactResolver artifactResolver, File sdkOutputDirectory) throws MojoExecutionException, MojoFailureException, IOException, PsmModel.PsmValidationException {
+	private Collection<String> calculateEffectiveModelDeclarations(Collection<ModelDeclaration> allModelDeclcarations) {
+		List<String> effectiveModelNames = modelNames;
+
+		if (modelNames == null || modelNames.size() == 0) {
+			effectiveModelNames = getRootModelDeclarations(allModelDeclcarations)
+					.stream().map(m -> m.getName())
+					.collect(Collectors.toList());
+
+			getLog().info("Model names have not been defined, possible candidates: "
+					+ effectiveModelNames.stream().collect(Collectors.joining(", ")));
+		}
+
+		if (!project.getProperties().containsKey("judo-model-name")) {
+			getLog().info("judo-model-name property is not defined, trying to calculate.");
+			if (effectiveModelNames.size() == 1) {
+				project.getProperties().put("judo-model-name", effectiveModelNames.get(0));
+				getLog().info("judo-model-name property set to: " + effectiveModelNames.get(0));
+			} else if (effectiveModelNames.size() > 1) {
+				getLog().warn("Multiple model is defined as base model: " + effectiveModelNames.stream().collect(Collectors.joining(", "))
+						+ "\nPlease select one and define in src/main/resources/application.yaml with judo.modelName property");
+			}
+		}
+		return effectiveModelNames;
+	}
+
+	public void generateSdk(PsmModel psmModel, ArtifactResolver artifactResolver, File sdkOutputDirectory) throws MojoExecutionException, MojoFailureException, IOException, PsmModel.PsmValidationException {
+
+		String packagePrefix = sdkPackagePrefix;
+		if (packagePrefix == null) {
+			packagePrefix = "";
+		}
+		else if (!packagePrefix.endsWith(".")) {
+			packagePrefix = packagePrefix + ".";
+		}
 
 		HashMap effectiveTemplateParameters = new HashMap();
 		effectiveTemplateParameters.put("generateOptionalTypes", "true");
 		effectiveTemplateParameters.put("generatePayloadValidator", "true");
-		effectiveTemplateParameters.put("apiPrefix", sdkPackagePrefix + ".api");
-		effectiveTemplateParameters.put("implPrefix", sdkPackagePrefix + ".impl");
-		effectiveTemplateParameters.put("springPrefix", sdkPackagePrefix + ".spring");
+		effectiveTemplateParameters.put("apiPrefix", packagePrefix + "api");
+		effectiveTemplateParameters.put("implPrefix", packagePrefix + "impl");
+		effectiveTemplateParameters.put("springPrefix", packagePrefix + "spring");
 
 		effectiveTemplateParameters.putAll(templateParameters);
 
@@ -492,4 +558,50 @@ public class TransformerWorkflowMojo extends AbstractMojo {
 		}
 	}
 
+	boolean hasHsqldbDependency(ArtifactResolver artifactResolver) throws MojoExecutionException {
+		return artifactResolver.resolveArtifactFromDependencies("org.hsqldb:hsqldb", project.getArtifacts()) != null;
+	}
+
+	boolean hasPostgresqlDependency(ArtifactResolver artifactResolver) throws MojoExecutionException {
+		return artifactResolver.resolveArtifactFromDependencies("org.postgresql:postgresql", project.getArtifacts()) != null;
+	}
+
+	private Set<ModelDeclaration> getRootModelDeclarations(Collection<ModelDeclaration> modelDeclarations) {
+		Graph<ModelDeclaration, DefaultEdge> modelGraph = createModelGraph(modelDeclarations);
+
+		Set<ModelDeclaration> roots = new HashSet<>();
+
+		modelGraph.vertexSet().stream()
+				.filter(key -> modelGraph.incomingEdgesOf(key).size() == 0)
+				.filter(key -> modelDeclarations.contains(key))
+				.forEach(key -> roots.add(key));
+
+		return roots;
+	}
+
+	private Graph<ModelDeclaration, DefaultEdge> createModelGraph(Collection<ModelDeclaration> modelDeclarations)
+	{
+		Graph<ModelDeclaration, DefaultEdge> g = new SimpleGraph<>(DefaultEdge.class);
+
+		for (ModelDeclaration modelDeclaration : modelDeclarations) {
+			g.addVertex(modelDeclaration);
+		}
+		for (ModelDeclaration modelDeclaration : modelDeclarations) {
+			for (ModelImportDeclaration importDeclaration : modelDeclaration.getImports()) {
+				g.addEdge(modelDeclaration, importDeclaration.getModel());
+			}
+		}
+		return g;
+	}
+
+	private static void generateFile(String stringToWrite, File outputFile) throws MojoExecutionException {
+		try {
+			FileWriter writer = new FileWriter(outputFile);
+			writer.append(stringToWrite);
+			writer.flush();
+			writer.close();
+		} catch (Exception exp) {
+			throw new MojoExecutionException("Could not save file: " + outputFile);
+		}
+	}
 }

@@ -185,7 +185,7 @@ public class ArtifactResolver {
         return ( value == null || value.length() <= 0 ) ? defaultValue : value;
     }
 
-    private org.eclipse.aether.artifact.Artifact resolveArtifactFromDependencies(String coords, Collection artifacts) {
+    public org.eclipse.aether.artifact.Artifact resolveArtifactFromDependencies(String coords, Collection artifacts) {
         org.eclipse.aether.artifact.Artifact artifact = null;
 
         Pattern p = Pattern.compile( "([^: ]+):([^: ]+)((:([^: ]*):([^: ]+))?:([^: ]+)?)?" );
