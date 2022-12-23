@@ -1,0 +1,29 @@
+JUDO Spring maven plugin
+========================
+
+This plugin collects and generates SDK codes from JSL model.
+
+It generates text based codes / reports from PSM model with the given templates.
+
+== Requirements
+
+- Maven 3.8.3 and Java 11
+
+== Installation
+
+Include the plugin as a dependency in your Maven project. Change `LATEST_VERSION` to the latest tagged version.
+
+```
+<plugin>
+    <groupId>hu.blackbelt.judo</groupId>
+	<artifactId>judo-spring-maven-plugin</artifactId>
+    <version>LATEST_VERSION</version>
+    ...
+</plugin>
+```
+
+
+== Usage
+
+For usage in projects please check the
+xref:docs/pages/judo-spring-maven-plugin.adoc[judo-spring-maven-plugin] documentation.

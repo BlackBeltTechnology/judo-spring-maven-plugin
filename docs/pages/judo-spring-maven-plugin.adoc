@@ -1,0 +1,297 @@
+= JUDO Spring maven plugin
+
+ifndef::env-site,env-github[]
+include::_attributes.adoc[]
+endif::[]
+// Settings
+:idprefix:
+:idseparator: -
+
+This plugin manages and executes generators for JUDO JSL Application codes for Sprinboot. It contains some
+heuristic logic to follow Sprinboot philosopy and support zero configuration principle.
+This plugin practically aggregate the
+https://github.com/BlackBeltTechnology/judo-psm-generator/tree/develop/judo-psm-generator-maven-plugin[`judo-psm-generator-maven-plugin`]  and
+https://github.com/BlackBeltTechnology/judo-tatami-jsl/tree/develop/judo-tatami-jsl-workflow-maven-plugin[`judo-tatami-jsl-maven-plugin`]
+functions
+
+It generates persistence DAO's and SDK classes.
+
+== Requirements
+
+- Maven 3.6 and Java 11
+
+== Installation
+
+Include the plugin as a dependency in your Maven project. Change `LATEST_VERSION` to the latest tagged version.
+
+Generating application with minimal settings. In a standard bootstrap application only the just the following
+fragment have to be added
+
+[source,xml]
+----
+<plugin>
+    <groupId>hu.blackbelt.judo.tatami</groupId>
+    <artifactId>judo-springboot-maven-plugin</artifactId>
+    <version>LATEST_VERSION</version>
+    <extension>true</extension>
+</plugin>
+<!-- ... -->
+----
+
+
+== Generation pipeline
+
+The plugin executes model conversion pipeline started with the `.jsl` defined models. 
+The different models represents different architectural models, which used by
+the corresponding architectural element.
+
+Model pipeline for `.jsl`
+
+[plantuml, target=diagram-classes, format=png]
+----
+@startuml
+JslDsl -> JSL: JslParser
+JSL -> PSM: Jsl2Psm
+PSM -> ASM: Psm2Asm
+PSM -> Measure: Psm2Measure
+ASM -> RDBMS: Asm2Rdbms (hsqldb, postgresql)
+RDBMS -> Liquibase: Rdbms2Liquibase (hsqldb, postgresql)
+PSM -> SDK: Psm2Sdk (hsqldb, postgresql)
+
+@enduml
+----
+
+- JslDsl - The JUDO Specification Language model. The source code of the model.
+- JSL - The XMI representation of JslDsl.
+- PSM - Platform Specific Model. It is the formal JUDO definition of platform domain in XMI format.
+- ASM - Artchitecture Specific Model. It is Ecore metamodel based XMI representation of PSM. This model and it's derivative models are used by the platform.
+- Measure - Special measure model, which helps
+the correct measurement handling.
+- RDBMS - Relation Data Model in XMI form. It is generated dialect dependent form.
+- Liquibase - This model contains RDBMS model definition for DDL generation. Means it will create the RDBMS schema in a database for the defined ASM model.
+- SDK - Spring specific SDK code.
+
+== Plugin parameters
+
+When spring applications need to be customized, the following settings can be overrided
+
+[source,xml]
+----
+<execution>
+    <id>execute-jsl-transformation</id>
+    <phase>generate-sources</phase>
+    <goals>
+        <goal>transformerWorkflow</goal>
+    </goals>
+    <configuration>
+        <sources>${project.basedir}/src/main/resources/model</sources> <!--1-->
+        <destination>${project.basedir}/target/generated-sources/model</destination> <!--2-->
+        <modelNames/> <!--3-->
+        <modelVersion>${project.version}</modelVersion> <!--4-->
+        <sdkPackagePrefix>${project.groupId}</sdkPackagePrefix> <!--5-->
+        <dialects></dialects> <!--9-->
+
+        <ignoreJsl2Psm>false</ignoreJsl2Psm>
+        <ignoreJsl2PsmTrace>true</ignoreJsl2PsmTrace>
+        <ignorePsm2Asm>false</ignorePsm2Asm> <!--10-->
+        <ignorePsm2AsmTrace>false</ignorePsm2AsmTrace> <!--11-->
+        <ignorePsm2Measure>false</ignorePsm2Measure> <!--12-->
+        <ignorePsm2MeasureTrace>false</ignorePsm2MeasureTrace> <!--13-->
+        <ignoreAsm2Rdbms>false</ignoreAsm2Rdbms> <!--14-->
+        <ignoreAsm2RdbmsTrace>false</ignoreAsm2RdbmsTrace> <!--15-->
+        <ignoreRdbms2Liquibase>false</ignoreRdbms2Liquibase> <!--16-->
+        <ignoreAsm2Expression>false</ignoreAsm2Expression> <!--18-->
+        <runInParallel>true</runInParallel> <!--19-->
+        <saveModels>true</saveModels> <!--20-->
+        <enableMetrics>true</enableMetrics> <!--21-->
+        <validateModels>false</validateModels> <!--22-->
+        <sdkOutputDirectory/> <!--23-->
+        <generateOptionalTypes>true</generateOptionalTypes> <!--29-->
+        <generateSdkPayloadValidator>true</generateSdkPayloadValidator> <!--30-->
+
+        <scanDependencies>true</scanDependencies>
+        <liquibaseFile>${project.basedir}/target/classes/db/changelog/db.changelog-master.yaml</liquibaseFile>
+        <srcModelTarget>${project.basedir}/target/classes/model</srcModelTarget>
+
+        <sdkTemplateCartridges>
+            mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-api,
+            mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-impl,
+            mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-spring
+        </sdkTemplateCartridges>
+        <sdkTemplateHelpers></sdkTemplateHelpers>
+        <sdkTemplateParameters></sdkTemplateParameters>
+        <sdkTemplateContextAccessor></sdkTemplateContextAccessor>
+        <sdkTemplateActors></sdkTemplateActors>
+
+    </configuration>
+</execution>
+----
+
+
+
+URI type parameters can be file or mvn with the following coordinate:
+`mvn:<groupId>:<artifactId>[:<extension>:<classifier>][:<version>][!path/in/archive]`
+The resolver try to use the dependency defined version of URI when version is not defined
+in URI.
+
+<1> (Optional) Sources URI. It is a coma separated list. When one or more models are defined, added them, when a directory in a filesystem or artifact is defined scans recursively for .jsl files. 
++
+(Default: `src/main/resources/model` directory inside the project)
+
+<2> (Optional) Destination path where the transformation output is generated. It contains intermediate models, traces and source code.
+The generated source code added to source folder automatically.
++
+(Default: `${project.basedir}/target/generated-sources/model`)
+
+<3> (Optional) Logical model names. When multiple `jsl` files are defined, by default all of them are compiled. Most of the time only one or more dedicated model can be compiled with the list of the names. (the name which is dfined as `model` in the first line of `.jsl`)
+The plugin when this parameter is not defined scans all `jsl` files and trying to determinate the root model
+names by the imports.
++
+(Default: <none>)
+
+<4> (Optional) Which version number stored in the generated models.
++
+(Default: `${project.version}`)
+
+<5> (Optional) SDK Package prefix used to store all generated model element under.
+The generated Java package form <prefix>.<model fq name>.<sdk type>.<model defined packages>.<model name>
++
+- `model fq name` is created from `model` tag. There `::` used for package separation. In this form it replaced with `_`
+- `sdk type` name includes the type of generated package. It can be `internal`, `sdk` or `daoprovider` currently.
+- `model defined packages` is the base and imported model's packages. The `::` replaced with `.`.
+- `model name` The mode name without package. All name tokens in package context are in lowercase format.
++
+(Default: <none>)
+
+<9> (Optional) Coma separated list of dialects generated. When it is not set
+trying determinate from project dependency. When hsqldb/postgresql dependency defined, on that case the
+hsqldb/postgresql dialect generated.
++
+Valid values are:
+
+- hsqldb,
+- postgresql
++
+(Default: <none>)
+
+<999> (Optional) Ignore Jsl2Psm work.
++
+Default: `false`
+
+<999> (Optional) Ignore Jsl2Psm Trace.
++
+Default: `true`
+
+
+<10> (Optional) Ignore Psm2Asm work. 
++
+Default: `false`
+
+<11> (Optional) Ignore Psm2Asm Trace. 
++
+Default: `true`
+
+<12> (Optional) Ignore Psm2Measure work. 
++
+Default: `false`
+
+<13> (Optional) Ignore Psm2Measure Trace. 
++
+Default: `true`
+
+<14> (Optional) Ignore Asm2Rdbms work. 
++
+Default: `false`
+
+<15> (Optional) Ignore Asm2Rdbms Trace. 
++
+Default: `false`
+
+<16> (Optional) Ignore Rdbms2Liquibase work.
++
+Default: `false`
+
+<18> (Optional) Ignore Asm2Expression work. 
++
+Default: `false`
+
+<19> (Optional) Run in parallel when possible, parallel execution is used in multicore system
++
+(Default: `true`)
+
+<20> (Optional) Save models after execution. After execution the models are stored on destination.
++
+(Default: `false`)
+
+<21> (Optional) Enable generation time statistics after execution
++
+(Default: `true`)
+
+<22> (Optional) Validate model on load and save
++
+(Default: `false`)
+
+<23> (Optional) When SDK output is defined, it is used instead of destination + modelName.
++
+(Default: `<none>`)
+
+<29> (Optional) Generate Optional types. It generates
+Optional wrapper for Transfer Object fields and for single relations
+where the cardinality is 0
++
+(Default: `true`)
+
+<30> (Optional) Generate SDK Payload validation on DAO calls.
++
+(Default: `true`)
+
+<999> Scan dependencies. It scans classpath for classes annotated with `@hu.blackbelt.judo.generator.commons.annotations.TemplateHelper`
+annotated classes.
++
+(Default: `true`)
+
+<999> Liquibase file is used by Springboot. When application config doesn't contain
+liquibase settings, that given default is used. This plugin generated this file and adds the
+model generated liquibase as included.
++
+(Default: `${project.basedir}/target/classes/db/changelog/db.changelog-master.yaml`)
+
+<999> Model target which is used by resource plugin to copy model. From this directory every `jsl` files
+are deleted to support maven command without clean and avoid duplicate model validation error.
++
+(Default: `${project.basedir}/target/classes/model`)
+
+<999> SDK Template URIs. The templates loaded from URI's. The order is reverse, first try to load from last URI, when the resource
+not found there step back to previous defined URI. So it's a layered loader, where the templates can be extended and
+overrided with other template packages. To define new one redefine the list.
+For default Spring generation the following cartidges set by default:
+- mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-api
+- mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-impl
+- mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-spring
+
+<999> SDK Template helper classes. It contains methods which can be used in SpringEL (project yaml definition expressions) and in the
+handlebars templates. The helper classes can be loaded from plugin's classloaders, so the helper's class can
+be presented in plugin's or the project's dependencies. When a helper implements the `com.github.jknack.handlebars.ValueResolver`
+interface automatically registered as a handlebar value resolver. When `scanDependencies` parameter is `true`, the scanned
+helpers and the given ones are merged.
+
+<999> SDK Template ContextAccessor. It can be used to store Handlebars / SpringEL / Parameters Context which can be accessed by type resolvers.
+When `scanDependencies` value is `true`, the classes annotated with `@hu.blackbelt.judo.generator.commons.annotations.ContextAccessor` are
+set as accessor. When multiple instances are presented, error is thrown.
+It can implement any of the following methods, depends on which context can be registered:
+- `public static void bindContext(com.github.jknack.handlebars.Context)` Register handlebars context. It is called immediately before templating,
+so it is not recommended to use to calculate factory or path values with it.
+- `public static void bindContext(org.springframework.expression.spel.support.StandardEvaluationContext context)` It registers
+Spring Expression Language context. It is called before any templating, it can be used in yaml and template context too.
+- `public static void bindContext(java.util.Map<String, Object> parameters`)
+It is registers the given external parameters. It is called before any templating, it can be used in yaml and template context too.
+
+<999> SDK Template parameters. The defined parameters here can be accessed in SpringEL and handlebars
+templates with the same name. The package variables prepared for generation by default.
+- generateOptionalTypes=true
+- generatePayloadValidator=true
+- apiPrefix=<model sdk prefix>"api"
+- implPrefix=<model sdk prefix>"impl"
+- springPrefix=<model sdk prefix>"spring"
+
+<999> Actors used to generation. When it is not set all actors are generated. To define use coma separated fully qualified name of actor class.
