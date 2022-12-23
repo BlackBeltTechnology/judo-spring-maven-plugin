@@ -21,3 +21,9 @@ Include the plugin as a dependency in your Maven project. Change `LATEST_VERSION
     ...
 </plugin>
 ...
+
+
+== Usage
+
+For usage in projects please check the
+xref:../docs/pages/judo-spring-maven-plugin.adoc[judo-spring-maven-plugin] documentation.

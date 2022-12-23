@@ -97,7 +97,7 @@ public class TransformerWorkflowMojo extends AbstractMojo {
 	@Parameter(property = "modelNames")
 	public List<String> modelNames;
 
-	@Parameter(property = "boolean", defaultValue = "true")
+	@Parameter(property = "scanDependencies", defaultValue = "true")
 	public Boolean scanDependencies = false;
 
 	@Parameter(property = "sdkOutputDirectory")
@@ -166,25 +166,25 @@ public class TransformerWorkflowMojo extends AbstractMojo {
 	@Parameter(property = "saveModels", defaultValue = "true")
 	public Boolean saveModels = true;
 
-	@Parameter(property = "helpers")
-	private List<String> helpers = new ArrayList<>();
+	@Parameter(property = "sdkTemplateHelpers")
+	private List<String> sdkTemplateHelpers = new ArrayList<>();
 
 
-	@Parameter(property="templateParameters", required = false, readonly = true)
-	private HashMap<String, String> templateParameters;
+	@Parameter(property="sdkTemplateParameters", required = false, readonly = true)
+	private HashMap<String, String> sdkTemplateParameters;
 
-	@Parameter(property="contextAccessor", required = false, readonly = true)
-	private String contextAccessor;
+	@Parameter(property="sdkTemplateContextAccessor", required = false, readonly = true)
+	private String sdkTemplateContextAccessor;
 
-	@Parameter(property = "uris", defaultValue =
+	@Parameter(property = "sdkTemplateCartridges", defaultValue =
 			"mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-api," +
 			"mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-impl," +
 			"mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-spring")
 
-	private List<String> uris = new ArrayList<>();
+	private List<String> sdkTemplateCartridges = new ArrayList<>();
 
-	@Parameter(property = "actors")
-	private List<String> actors;
+	@Parameter(property = "sdkTemplateActors")
+	private List<String> sdkTemplateActors;
 
 	Set<URL> classPathUrls = new HashSet<>();
 
@@ -472,18 +472,18 @@ public class TransformerWorkflowMojo extends AbstractMojo {
 		effectiveTemplateParameters.put("implPrefix", packagePrefix + "impl");
 		effectiveTemplateParameters.put("springPrefix", packagePrefix + "spring");
 
-		effectiveTemplateParameters.putAll(templateParameters);
+		effectiveTemplateParameters.putAll(sdkTemplateParameters);
 
 		try {
 			LinkedHashMap<String, URI> uriMap = new LinkedHashMap<>();
-			if (uris != null) {
-				for (String uri : uris) {
+			if (sdkTemplateCartridges != null) {
+				for (String uri : sdkTemplateCartridges) {
 					uriMap.put(uri, artifactResolver.getResolvedTemplateDirectory(uri).toURI());
 				}
 			}
 
 			Collection<Class> resolvedHelpers = new HashSet<>();
-			for (String helperClass : helpers) {
+			for (String helperClass : sdkTemplateHelpers) {
 				try {
 					Class clazz = Thread.currentThread().getContextClassLoader().loadClass(helperClass);
 					resolvedHelpers.add(clazz);
@@ -509,7 +509,7 @@ public class TransformerWorkflowMojo extends AbstractMojo {
 					throw new MojoExecutionException("Could not scan dependencies", e);
 				}
 
-				if (contextAccessor == null || contextAccessor.isBlank()) {
+				if (sdkTemplateContextAccessor == null || sdkTemplateContextAccessor.isBlank()) {
 					TemplateHelperFinder.findContextAccessorAsClass(Thread.currentThread().getContextClassLoader()).ifPresent(c -> {
 						getLog().info("ContextAccessor class found: " + c.getName());
 						contextAccessorClass.set(c);
@@ -517,11 +517,11 @@ public class TransformerWorkflowMojo extends AbstractMojo {
 				}
 			}
 
-			if (contextAccessor != null && !"".equals(contextAccessor.trim())) {
+			if (sdkTemplateContextAccessor != null && !"".equals(sdkTemplateContextAccessor.trim())) {
 				try {
-					contextAccessorClass.set(Thread.currentThread().getContextClassLoader().loadClass(contextAccessor));
+					contextAccessorClass.set(Thread.currentThread().getContextClassLoader().loadClass(sdkTemplateContextAccessor));
 				} catch (Exception e) {
-					throw new IllegalArgumentException("Could not load contextAccessor class: " + contextAccessor, e);
+					throw new IllegalArgumentException("Could not load contextAccessor class: " + sdkTemplateContextAccessor, e);
 				}
 			}
 
@@ -547,7 +547,7 @@ public class TransformerWorkflowMojo extends AbstractMojo {
 					.targetDirectoryResolver(() -> sdkOutputDirectory)
 					.extraContextVariables(() -> extras)
 					.actorTypeTargetDirectoryResolver(a -> sdkOutputDirectory)
-					.actorTypePredicate(a -> actors == null || actors.isEmpty() || actors.contains(PsmUtils.namespaceToString(a.getNamespace()) + "::" + a.getName())));
+					.actorTypePredicate(a -> sdkTemplateActors == null || sdkTemplateActors.isEmpty() || sdkTemplateActors.contains(PsmUtils.namespaceToString(a.getNamespace()) + "::" + a.getName())));
 
 		} catch (URISyntaxException e) {
 			throw new MojoExecutionException("Invalid URL: ", e);
