@@ -295,4 +295,3 @@ templates with the same name. The package variables prepared for generation by d
 - springPrefix=<model sdk prefix>"spring"
 
 <999> Actors used to generation. When it is not set all actors are generated. To define use coma separated fully qualified name of actor class.
-
