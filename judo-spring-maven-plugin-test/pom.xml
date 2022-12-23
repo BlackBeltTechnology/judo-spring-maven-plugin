@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>hu.blackbelt.judo</groupId>
+        <artifactId>judo-spring-maven-plugin-parent</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>judo-spring-maven-plugin-test</artifactId>
+    <packaging>jar</packaging>
+
+    <name>JUDO Spring maven plugin test</name>
+    <description>JUDO Spring maven plugin test.</description>
+
+    <properties>
+        <maven.compiler.source>11</maven.compiler.source>
+        <maven.compiler.target>11</maven.compiler.target>
+        <judo-tatami-version>${project.version}</judo-tatami-version>
+    </properties>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-verifier-plugin</artifactId>
+                <version>1.1</version>
+                <configuration>
+                    <verificationFile>src/test/verifier/verification.xml</verificationFile>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>verify-files</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>hu.blackbelt.judo</groupId>
+                <artifactId>judo-spring-maven-plugin</artifactId>
+                <version>${project.version}</version>
+                <executions>
+                    <execution>
+                        <id>test-judo-spring-maven-plugin-process-model</id>
+                        <phase>generate-test-resources</phase>
+                        <goals>
+                            <goal>transformerWorkflow</goal>
+                        </goals>
+                        <configuration>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.eclipse.m2e</groupId>
+                    <artifactId>lifecycle-mapping</artifactId>
+                    <version>1.0.0</version>
+                    <configuration>
+                        <lifecycleMappingMetadata>
+                            <pluginExecutions>
+                                <pluginExecution>
+                                    <pluginExecutionFilter>
+                                        <groupId>
+                                            hu.blackbelt.judo
+                                        </groupId>
+                                        <artifactId>
+                                            judo-spring-maven-plugin
+                                        </artifactId>
+                                        <versionRange>
+                                            [1.0.0-SNAPSHOT,)
+                                        </versionRange>
+                                        <goals>
+                                            <goal>process-model</goal>
+                                        </goals>
+                                    </pluginExecutionFilter>
+                                    <action>
+                                        <ignore></ignore>
+                                    </action>
+                                </pluginExecution>
+                            </pluginExecutions>
+                        </lifecycleMappingMetadata>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

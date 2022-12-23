@@ -1,0 +1,8 @@
+= judo-spring-maven-plugin
+
+JUDO Spring maven plugin can be used in SpringBoot application to make modep transformations and
+SDK cide generations.
+
+For usage in a maven project check
+xref:judo-spring-maven-plugin/README.adoc [judo-spring-maven plugin documentation]
+for more information.
