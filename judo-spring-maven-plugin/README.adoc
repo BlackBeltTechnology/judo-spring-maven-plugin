@@ -20,7 +20,7 @@ Include the plugin as a dependency in your Maven project. Change `LATEST_VERSION
     <version>LATEST_VERSION</version>
     ...
 </plugin>
-...
+```
 
 
 == Usage
