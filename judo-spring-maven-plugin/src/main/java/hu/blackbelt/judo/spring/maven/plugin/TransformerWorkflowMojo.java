@@ -499,7 +499,7 @@ public class TransformerWorkflowMojo extends AbstractMojo {
 				try {
 					Collection<Class> scannedHelpers = TemplateHelperFinder.collectHelpersAsClass(Thread.currentThread().getContextClassLoader());
 					for (Class helper : scannedHelpers) {
-						getLog().info("Helper found: " + helper.getName());
+						getLog().debug("Helper found: " + helper.getName());
 					}
 					if (scannedHelpers.size() == 0) {
 						getLog().warn("No class with @TemplateHelper found");
@@ -511,7 +511,7 @@ public class TransformerWorkflowMojo extends AbstractMojo {
 
 				if (sdkTemplateContextAccessor == null || sdkTemplateContextAccessor.isBlank()) {
 					TemplateHelperFinder.findContextAccessorAsClass(Thread.currentThread().getContextClassLoader()).ifPresent(c -> {
-						getLog().info("ContextAccessor class found: " + c.getName());
+						getLog().debug("ContextAccessor class found: " + c.getName());
 						contextAccessorClass.set(c);
 					});
 				}

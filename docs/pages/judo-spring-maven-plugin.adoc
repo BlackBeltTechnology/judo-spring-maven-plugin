@@ -7,9 +7,9 @@ endif::[]
 :idprefix:
 :idseparator: -
 
-This plugin manages and executes generators for JUDO JSL Application codes for Sprinboot. It contains some
-heuristic logic to follow Sprinboot philosopy and support zero configuration principle.
-This plugin practically aggregate the
+This plugin manages and executes generators for JUDO JSL Application source codes for Springboot. It contains some
+heuristic logic to follow Springboot philosophy and support zero configuration principle.
+This plugin practically aggregates the
 https://github.com/BlackBeltTechnology/judo-psm-generator/tree/develop/judo-psm-generator-maven-plugin[`judo-psm-generator-maven-plugin`]  and
 https://github.com/BlackBeltTechnology/judo-tatami-jsl/tree/develop/judo-tatami-jsl-workflow-maven-plugin[`judo-tatami-jsl-maven-plugin`]
 functions
@@ -24,7 +24,7 @@ It generates persistence DAO's and SDK classes.
 
 Include the plugin as a dependency in your Maven project. Change `LATEST_VERSION` to the latest tagged version.
 
-Generating application with minimal settings. In a standard bootstrap application only the just the following
+Generating application with minimal settings. In a standard bootstrap application only the following
 fragment have to be added
 
 [source,xml]
@@ -42,7 +42,7 @@ fragment have to be added
 == Generation pipeline
 
 The plugin executes model conversion pipeline started with the `.jsl` defined models. 
-The different models represents different architectural models, which used by
+The different models represent different architectural models, which are used by
 the corresponding architectural element.
 
 Model pipeline for `.jsl`
@@ -69,7 +69,7 @@ PSM -> SDK: Psm2Sdk (hsqldb, postgresql)
 the correct measurement handling.
 - RDBMS - Relation Data Model in XMI form. It is generated dialect dependent form.
 - Liquibase - This model contains RDBMS model definition for DDL generation. Means it will create the RDBMS schema in a database for the defined ASM model.
-- SDK - Spring specific SDK code.
+- SDK - Spring specific SDK source code.
 
 == Plugin parameters
 
@@ -131,7 +131,7 @@ When spring applications need to be customized, the following settings can be ov
 
 URI type parameters can be file or mvn with the following coordinate:
 `mvn:<groupId>:<artifactId>[:<extension>:<classifier>][:<version>][!path/in/archive]`
-The resolver try to use the dependency defined version of URI when version is not defined
+The resolver will try to use the dependency defined version of URI when version is not defined
 in URI.
 
 <1> (Optional) Sources URI. It is a coma separated list. When one or more models are defined, added them, when a directory in a filesystem or artifact is defined scans recursively for .jsl files. 

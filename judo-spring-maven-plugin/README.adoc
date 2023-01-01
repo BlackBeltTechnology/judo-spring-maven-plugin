@@ -1,9 +1,9 @@
 JUDO Spring maven plugin
 ========================
 
-This plugin collects and generates SDK codes from JSL model.
+This plugin collects and generates SDK source codes from JSL model.
 
-It generates text based codes / reports from PSM model with the given templates.
+It generates text based source codes / reports from PSM model with the given templates.
 
 == Requirements
 

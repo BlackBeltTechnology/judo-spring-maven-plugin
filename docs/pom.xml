@@ -3,14 +3,15 @@
 	<modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>hu.blackbelt.judo.tatami</groupId>
-        <artifactId>judo-tatami-jsl-parent</artifactId>
+        <groupId>hu.blackbelt.judo</groupId>
+        <artifactId>judo-spring-maven-plugin-parent</artifactId>
         <version>${revision}</version>
-	</parent>
+    </parent>
     
     <artifactId>judo-tatami-jsl-docs</artifactId>
-    <name>Judo :: Tatami :: Jsl :: Documentation</name>
-	
+    <name>JUDO Spring maven plugin documentation</name>
+    <description>JUDO Spring maven plugin documentation.</description>
+
     <packaging>jar</packaging>
 
     <build>
