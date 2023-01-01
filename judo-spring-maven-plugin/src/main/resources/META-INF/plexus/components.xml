@@ -1,0 +1,22 @@
+<component-set>
+    <components>
+        <component>
+            <role>org.apache.maven.lifecycle.Lifecycle</role>
+            <implementation>org.apache.maven.lifecycle.Lifecycle</implementation>
+            <role-hint>judo-spring</role-hint>
+            <configuration>
+                <id>judo-spring</id>
+                <phases>
+                    <generate-sources>
+                        hu.blackbelt.judo:judo-spring-maven-plugin:${project.version}:transformerWorkflow
+                    </generate-sources>
+                </phases>
+                <default-phases>
+                    <generate-sources>
+                        hu.blackbelt.judo:judo-spring-maven-plugin:${project.version}:transformerWorkflow
+                    </generate-sources>
+                </default-phases>
+            </configuration>
+        </component>
+    </components>
+</component-set>
