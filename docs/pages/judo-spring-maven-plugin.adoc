@@ -30,7 +30,7 @@ fragment have to be added
 [source,xml]
 ----
 <plugin>
-    <groupId>hu.blackbelt.judo.tatami</groupId>
+    <groupId>hu.blackbelt.judo</groupId>
     <artifactId>judo-springboot-maven-plugin</artifactId>
     <version>LATEST_VERSION</version>
     <extension>true</extension>
@@ -64,7 +64,7 @@ PSM -> SDK: Psm2Sdk (hsqldb, postgresql)
 - JslDsl - The JUDO Specification Language model. The source code of the model.
 - JSL - The XMI representation of JslDsl.
 - PSM - Platform Specific Model. It is the formal JUDO definition of platform domain in XMI format.
-- ASM - Artchitecture Specific Model. It is Ecore metamodel based XMI representation of PSM. This model and it's derivative models are used by the platform.
+- ASM - Architecture Specific Model. It is Ecore metamodel based XMI representation of PSM. This model and its derivative models are used by the platform.
 - Measure - Special measure model, which helps
 the correct measurement handling.
 - RDBMS - Relation Data Model in XMI form. It is generated dialect dependent form.
@@ -73,7 +73,7 @@ the correct measurement handling.
 
 == Plugin parameters
 
-When spring applications need to be customized, the following settings can be overrided
+When spring applications need to be customized, the following settings can be overridden
 
 [source,xml]
 ----
@@ -89,39 +89,39 @@ When spring applications need to be customized, the following settings can be ov
         <modelNames/> <!--3-->
         <modelVersion>${project.version}</modelVersion> <!--4-->
         <sdkPackagePrefix>${project.groupId}</sdkPackagePrefix> <!--5-->
-        <dialects></dialects> <!--9-->
+        <dialects></dialects> <!--6-->
 
-        <ignoreJsl2Psm>false</ignoreJsl2Psm>
-        <ignoreJsl2PsmTrace>true</ignoreJsl2PsmTrace>
-        <ignorePsm2Asm>false</ignorePsm2Asm> <!--10-->
-        <ignorePsm2AsmTrace>false</ignorePsm2AsmTrace> <!--11-->
-        <ignorePsm2Measure>false</ignorePsm2Measure> <!--12-->
-        <ignorePsm2MeasureTrace>false</ignorePsm2MeasureTrace> <!--13-->
-        <ignoreAsm2Rdbms>false</ignoreAsm2Rdbms> <!--14-->
-        <ignoreAsm2RdbmsTrace>false</ignoreAsm2RdbmsTrace> <!--15-->
-        <ignoreRdbms2Liquibase>false</ignoreRdbms2Liquibase> <!--16-->
-        <ignoreAsm2Expression>false</ignoreAsm2Expression> <!--18-->
-        <runInParallel>true</runInParallel> <!--19-->
-        <saveModels>true</saveModels> <!--20-->
-        <enableMetrics>true</enableMetrics> <!--21-->
-        <validateModels>false</validateModels> <!--22-->
-        <sdkOutputDirectory/> <!--23-->
-        <generateOptionalTypes>true</generateOptionalTypes> <!--29-->
-        <generateSdkPayloadValidator>true</generateSdkPayloadValidator> <!--30-->
+        <ignoreJsl2Psm>false</ignoreJsl2Psm> <!--7-->
+        <ignoreJsl2PsmTrace>true</ignoreJsl2PsmTrace> <!--8-->
+        <ignorePsm2Asm>false</ignorePsm2Asm> <!--9-->
+        <ignorePsm2AsmTrace>false</ignorePsm2AsmTrace> <!--10-->
+        <ignorePsm2Measure>false</ignorePsm2Measure> <!--11-->
+        <ignorePsm2MeasureTrace>false</ignorePsm2MeasureTrace> <!--12-->
+        <ignoreAsm2Rdbms>false</ignoreAsm2Rdbms> <!--13-->
+        <ignoreAsm2RdbmsTrace>false</ignoreAsm2RdbmsTrace> <!--14-->
+        <ignoreRdbms2Liquibase>false</ignoreRdbms2Liquibase> <!--15-->
+        <ignoreAsm2Expression>false</ignoreAsm2Expression> <!--16-->
+        <runInParallel>true</runInParallel> <!--17-->
+        <saveModels>true</saveModels> <!--18-->
+        <enableMetrics>true</enableMetrics> <!--19-->
+        <validateModels>false</validateModels> <!--20-->
+        <sdkOutputDirectory/> <!--21-->
+        <generateOptionalTypes>true</generateOptionalTypes> <!--22-->
+        <generateSdkPayloadValidator>true</generateSdkPayloadValidator> <!--23-->
 
-        <scanDependencies>true</scanDependencies>
-        <liquibaseFile>${project.basedir}/target/classes/db/changelog/db.changelog-master.yaml</liquibaseFile>
-        <srcModelTarget>${project.basedir}/target/classes/model</srcModelTarget>
+        <scanDependencies>true</scanDependencies> <!--24-->
+        <liquibaseFile>${project.basedir}/target/classes/db/changelog/db.changelog-master.yaml</liquibaseFile> <!--25-->
+        <srcModelTarget>${project.basedir}/target/classes/model</srcModelTarget> <!--26-->
 
-        <sdkTemplateCartridges>
+        <sdkTemplateCartridges> <!--27-->
             mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-api,
             mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-impl,
             mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-spring
         </sdkTemplateCartridges>
-        <sdkTemplateHelpers></sdkTemplateHelpers>
-        <sdkTemplateParameters></sdkTemplateParameters>
-        <sdkTemplateContextAccessor></sdkTemplateContextAccessor>
-        <sdkTemplateActors></sdkTemplateActors>
+        <sdkTemplateHelpers></sdkTemplateHelpers> <!--28-->
+        <sdkTemplateContextAccessor></sdkTemplateContextAccessor> <!--29-->
+        <sdkTemplateParameters></sdkTemplateParameters> <!--30-->
+        <sdkTemplateActors></sdkTemplateActors> <!--31-->
 
     </configuration>
 </execution>
@@ -163,7 +163,7 @@ The generated Java package form <prefix>.<model fq name>.<sdk type>.<model defin
 +
 (Default: <none>)
 
-<9> (Optional) Coma separated list of dialects generated. When it is not set
+<6> (Optional) Coma separated list of dialects generated. When it is not set
 trying determinate from project dependency. When hsqldb/postgresql dependency defined, on that case the
 hsqldb/postgresql dialect generated.
 +
@@ -174,94 +174,94 @@ Valid values are:
 +
 (Default: <none>)
 
-<999> (Optional) Ignore Jsl2Psm work.
+<7> (Optional) Ignore Jsl2Psm work.
 +
 Default: `false`
 
-<999> (Optional) Ignore Jsl2Psm Trace.
+<8> (Optional) Ignore Jsl2Psm Trace.
 +
 Default: `true`
 
 
-<10> (Optional) Ignore Psm2Asm work. 
+<9> (Optional) Ignore Psm2Asm work.
 +
 Default: `false`
 
-<11> (Optional) Ignore Psm2Asm Trace. 
+<10> (Optional) Ignore Psm2Asm Trace.
 +
 Default: `true`
 
-<12> (Optional) Ignore Psm2Measure work. 
+<11> (Optional) Ignore Psm2Measure work.
 +
 Default: `false`
 
-<13> (Optional) Ignore Psm2Measure Trace. 
+<12> (Optional) Ignore Psm2Measure Trace.
 +
 Default: `true`
 
-<14> (Optional) Ignore Asm2Rdbms work. 
+<13> (Optional) Ignore Asm2Rdbms work.
 +
 Default: `false`
 
-<15> (Optional) Ignore Asm2Rdbms Trace. 
+<14> (Optional) Ignore Asm2Rdbms Trace.
 +
 Default: `false`
 
-<16> (Optional) Ignore Rdbms2Liquibase work.
+<15> (Optional) Ignore Rdbms2Liquibase work.
 +
 Default: `false`
 
-<18> (Optional) Ignore Asm2Expression work. 
+<16> (Optional) Ignore Asm2Expression work.
 +
 Default: `false`
 
-<19> (Optional) Run in parallel when possible, parallel execution is used in multicore system
+<17> (Optional) Run in parallel when possible, parallel execution is used in multicore system
 +
 (Default: `true`)
 
-<20> (Optional) Save models after execution. After execution the models are stored on destination.
+<18> (Optional) Save models after execution. After execution the models are stored on destination.
 +
 (Default: `false`)
 
-<21> (Optional) Enable generation time statistics after execution
+<19> (Optional) Enable generation time statistics after execution
 +
 (Default: `true`)
 
-<22> (Optional) Validate model on load and save
+<20> (Optional) Validate model on load and save
 +
 (Default: `false`)
 
-<23> (Optional) When SDK output is defined, it is used instead of destination + modelName.
+<21> (Optional) When SDK output is defined, it is used instead of destination + modelName.
 +
 (Default: `<none>`)
 
-<29> (Optional) Generate Optional types. It generates
+<22> (Optional) Generate Optional types. It generates
 Optional wrapper for Transfer Object fields and for single relations
 where the cardinality is 0
 +
 (Default: `true`)
 
-<30> (Optional) Generate SDK Payload validation on DAO calls.
+<23> (Optional) Generate SDK Payload validation on DAO calls.
 +
 (Default: `true`)
 
-<999> Scan dependencies. It scans classpath for classes annotated with `@hu.blackbelt.judo.generator.commons.annotations.TemplateHelper`
+<24> Scan dependencies. It scans classpath for classes annotated with `@hu.blackbelt.judo.generator.commons.annotations.TemplateHelper`
 annotated classes.
 +
 (Default: `true`)
 
-<999> Liquibase file is used by Springboot. When application config doesn't contain
+<25> Liquibase file is used by Springboot. When application config doesn't contain
 liquibase settings, that given default is used. This plugin generated this file and adds the
 model generated liquibase as included.
 +
 (Default: `${project.basedir}/target/classes/db/changelog/db.changelog-master.yaml`)
 
-<999> Model target which is used by resource plugin to copy model. From this directory every `jsl` files
+<26> Model target which is used by resource plugin to copy model. From this directory every `jsl` files
 are deleted to support maven command without clean and avoid duplicate model validation error.
 +
 (Default: `${project.basedir}/target/classes/model`)
 
-<999> SDK Template URIs. The templates loaded from URI's. The order is reverse, first try to load from last URI, when the resource
+<27> SDK Template URIs. The templates loaded from URI's. The order is reverse, first try to load from last URI, when the resource
 not found there step back to previous defined URI. So it's a layered loader, where the templates can be extended and
 overrided with other template packages. To define new one redefine the list.
 For default Spring generation the following cartidges set by default:
@@ -269,13 +269,13 @@ For default Spring generation the following cartidges set by default:
 - mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-impl
 - mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-spring
 
-<999> SDK Template helper classes. It contains methods which can be used in SpringEL (project yaml definition expressions) and in the
+<28> SDK Template helper classes. It contains methods which can be used in SpringEL (project yaml definition expressions) and in the
 handlebars templates. The helper classes can be loaded from plugin's classloaders, so the helper's class can
 be presented in plugin's or the project's dependencies. When a helper implements the `com.github.jknack.handlebars.ValueResolver`
 interface automatically registered as a handlebar value resolver. When `scanDependencies` parameter is `true`, the scanned
 helpers and the given ones are merged.
 
-<999> SDK Template ContextAccessor. It can be used to store Handlebars / SpringEL / Parameters Context which can be accessed by type resolvers.
+<29> SDK Template ContextAccessor. It can be used to store Handlebars / SpringEL / Parameters Context which can be accessed by type resolvers.
 When `scanDependencies` value is `true`, the classes annotated with `@hu.blackbelt.judo.generator.commons.annotations.ContextAccessor` are
 set as accessor. When multiple instances are presented, error is thrown.
 It can implement any of the following methods, depends on which context can be registered:
@@ -286,7 +286,7 @@ Spring Expression Language context. It is called before any templating, it can b
 - `public static void bindContext(java.util.Map<String, Object> parameters`)
 It is registers the given external parameters. It is called before any templating, it can be used in yaml and template context too.
 
-<999> SDK Template parameters. The defined parameters here can be accessed in SpringEL and handlebars
+<30> SDK Template parameters. The defined parameters here can be accessed in SpringEL and handlebars
 templates with the same name. The package variables prepared for generation by default.
 - generateOptionalTypes=true
 - generatePayloadValidator=true
@@ -294,4 +294,4 @@ templates with the same name. The package variables prepared for generation by d
 - implPrefix=<model sdk prefix>"impl"
 - springPrefix=<model sdk prefix>"spring"
 
-<999> Actors used to generation. When it is not set all actors are generated. To define use coma separated fully qualified name of actor class.
+<31> Actors used to generation. When it is not set all actors are generated. To define use coma separated fully qualified name of actor class.
