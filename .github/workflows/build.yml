@@ -119,6 +119,7 @@ jobs:
           -Dsonar.login=${{ secrets.JUDO_SONAR_TOKEN }} \
           sonar:sonar
 
+
 ##########################
 # MAVEN BUILD END
 ##########################
