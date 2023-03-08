@@ -2,6 +2,6 @@
 <configuration>
     <include resource="org/springframework/boot/logging/logback/base.xml"/>
     <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
-    <root level="warn"/>
+    <root level="info"/>
     <logger name="com.example.test" level="debug"/>
 </configuration>
