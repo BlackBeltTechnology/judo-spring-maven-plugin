@@ -79,9 +79,9 @@
 		</dependency>
 
 		<dependency>
-			<groupId>hu.blackbelt.judo.generator</groupId>
+            <groupId>hu.blackbelt.judo.meta</groupId>
 			<artifactId>judo-psm-generator-engine</artifactId>
-			<version>${judo-psm-generator-version}</version>
+			<version>${judo-meta-psm-version}</version>
 		</dependency>
 
 		<dependency>
