@@ -84,7 +84,7 @@
                     <obrRepository>NONE</obrRepository>
                     <instructions>
                         <Export-Package>
-                            hu.blackbelt.judo.psm.generator.engine.*;version=${project.version}
+                            hu.blackbelt.spring.maven.plugin.engine.*;version=${project.version}
                         </Export-Package>
                         <Import-Package>
                             ${osgi-default-import},
