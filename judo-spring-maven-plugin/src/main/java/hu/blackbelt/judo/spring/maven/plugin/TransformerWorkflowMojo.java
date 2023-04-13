@@ -20,6 +20,7 @@ package hu.blackbelt.judo.spring.maven.plugin;
  * #L%
  */
 
+import hu.blackbelt.judo.generator.commons.ModelGenerator;
 import hu.blackbelt.judo.generator.commons.TemplateHelperFinder;
 import hu.blackbelt.judo.meta.jsl.jsldsl.ModelDeclaration;
 import hu.blackbelt.judo.meta.jsl.jsldsl.ModelImportDeclaration;
@@ -536,9 +537,9 @@ public class TransformerWorkflowMojo extends AbstractMojo {
             extras.putAll(effectiveTemplateParameters);
 
             PsmGenerator.generateToDirectory(PsmGeneratorParameter.psmGeneratorParameter()
-                    .generatorContext(PsmGenerator.createGeneratorContext(
-                            PsmGenerator.CreateGeneratorContextArgument.builder()
-                                    .psmModel(psmModel)
+                    .psmModel(psmModel)
+                    .generatorContext(ModelGenerator.createGeneratorContext(
+                            ModelGenerator.CreateGeneratorContextArgument.builder()
                                     .descriptorName("psm-sdk-core")
                                     .uris(uriMap)
                                     .helpers(resolvedHelpers)
