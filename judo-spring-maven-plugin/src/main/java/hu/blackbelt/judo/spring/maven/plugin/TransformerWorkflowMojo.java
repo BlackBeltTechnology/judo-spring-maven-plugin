@@ -497,7 +497,7 @@ public class TransformerWorkflowMojo extends AbstractMojo {
             AtomicReference<Class> contextAccessorClass = new AtomicReference<>();
 
             if (scanDependencies) {
-                getLog().info("Scanning classpath for helpers...");
+                getLog().debug("Scanning classpath for helpers...");
                 try {
                     Collection<Class> scannedHelpers = TemplateHelperFinder.collectHelpersAsClass(Thread.currentThread().getContextClassLoader());
                     for (Class helper : scannedHelpers) {
