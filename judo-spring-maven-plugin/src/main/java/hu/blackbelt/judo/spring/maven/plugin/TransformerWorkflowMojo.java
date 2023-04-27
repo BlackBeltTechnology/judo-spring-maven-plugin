@@ -178,6 +178,7 @@ public class TransformerWorkflowMojo extends AbstractMojo {
     private String sdkTemplateContextAccessor;
 
     @Parameter(property = "sdkTemplateCartridges", defaultValue =
+            "mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-common," +
             "mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-api," +
             "mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-impl," +
             "mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-spring")
