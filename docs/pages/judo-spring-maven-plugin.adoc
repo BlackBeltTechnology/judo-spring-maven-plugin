@@ -114,6 +114,7 @@ When spring applications need to be customized, the following settings can be ov
         <srcModelTarget>${project.basedir}/target/classes/model</srcModelTarget> <!--26-->
 
         <sdkTemplateCartridges> <!--27-->
+            mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-common,
             mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-api,
             mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-impl,
             mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-spring
@@ -265,6 +266,7 @@ are deleted to support maven command without clean and avoid duplicate model val
 not found there step back to previous defined URI. So it's a layered loader, where the templates can be extended and
 overrided with other template packages. To define new one redefine the list.
 For default Spring generation the following cartidges set by default:
+- mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-common
 - mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-api
 - mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-impl
 - mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-spring
