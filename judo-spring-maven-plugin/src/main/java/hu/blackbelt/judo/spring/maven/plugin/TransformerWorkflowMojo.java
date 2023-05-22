@@ -286,7 +286,6 @@ public class TransformerWorkflowMojo extends AbstractMojo {
                             .ignorePsm2Asm(ignorePsm2Asm)
                             .ignorePsm2Measure(ignorePsm2Measure)
                             .ignoreAsm2Rdbms(ignoreAsm2Rdbms)
-                            .ignoreAsm2sdk(true)
                             .ignoreAsm2Expression(ignoreAsm2Expression)
                             .ignoreRdbms2Liquibase(ignoreRdbms2Liquibase)
                             .ignorePsm2AsmTrace(ignorePsm2AsmTrace)
