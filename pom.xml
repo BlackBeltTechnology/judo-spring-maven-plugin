@@ -60,7 +60,7 @@
         <judo-tatami-core-version>1.1.4.20230313_135716_09605f6a_develop</judo-tatami-core-version>
         <judo-tatami-jsl-version>1.1.4.20230525_040719_38f34d6a_develop</judo-tatami-jsl-version>
 
-        <judo-psm-generator-sdk-core-version>1.0.0.20230530_084123_d350b6ac_develop</judo-psm-generator-sdk-core-version>
+        <judo-psm-generator-sdk-core-version>1.0.0.20230531_113750_b8c9389e_develop</judo-psm-generator-sdk-core-version>
 
         <!--suppress UnresolvedMavenProperty -->
         <logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
