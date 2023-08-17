@@ -20,7 +20,7 @@ package com.example.test;
  * #L%
  */
 
-import com.example.spring.TestDaoModules;
+import hu.blackbelt.judo.spring.TestDaoModules;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
