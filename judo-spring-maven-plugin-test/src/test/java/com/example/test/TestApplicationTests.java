@@ -21,6 +21,7 @@ package com.example.test;
  */
 
 import hu.blackbelt.judo.api.test.test.person.Person;
+import hu.blackbelt.judo.api.test.test.person.PersonForCreate;
 import hu.blackbelt.judo.api.test.test.person.PersonDao;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,7 +39,7 @@ class TestApplicationTests {
 
     @Test
     void testDaoFunctions() {
-        Person createdPerson = personDao.create(Person.builder()
+        Person createdPerson = personDao.create(PersonForCreate.builder()
                 .withFirstName("FirstName")
                 .withLastName("LastName")
                 .build());
