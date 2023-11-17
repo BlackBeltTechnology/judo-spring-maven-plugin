@@ -49,18 +49,18 @@
         <judo-meta-asm-version>1.1.4.20231107_041242_3043885c_develop</judo-meta-asm-version>
         <judo-meta-expression-version>1.0.5.20231107_042129_0d5eab73_develop</judo-meta-expression-version>
         <judo-meta-liquibase-version>1.0.2.20231107_041254_36f06e98_develop</judo-meta-liquibase-version>
-        <judo-dao-api-version>1.0.4.20230914_110116_25a9d1dd_develop</judo-dao-api-version>
-        <judo-sdk-common-version>1.0.4.20231110_040543_2ac92f8c_develop</judo-sdk-common-version>
+        <judo-dao-api-version>1.0.4.20231116_201621_0bd3620b_develop</judo-dao-api-version>
+        <judo-sdk-common-version>1.0.4.20231117_040610_e60158e5_develop</judo-sdk-common-version>
         <judo-dispatcher-api-version>1.0.3.20230826_230134_1ce94d88_develop</judo-dispatcher-api-version>
-        <judo-operation-utils-version>1.1.3.20231107_041652_78e8ef70_develop</judo-operation-utils-version>
-        <judo-runtime-core-version>1.0.6.20231110_040919_ad19e1b8_develop</judo-runtime-core-version>
-        <structured-map-proxy-version>2.0.0.20231109_143400_56d270cc_develop</structured-map-proxy-version>
+        <judo-operation-utils-version>1.1.3.20231117_040612_4e414fae_develop</judo-operation-utils-version>
+        <judo-runtime-core-version>1.0.6.20231117_041023_1a6f59d6_develop</judo-runtime-core-version>
+        <structured-map-proxy-version>2.0.0.20231117_084804_89a4d94f_develop</structured-map-proxy-version>
 
-        <judo-tatami-base-version>1.1.6.20231110_040635_2193b6a9_develop</judo-tatami-base-version>
+        <judo-tatami-base-version>1.1.6.20231117_040736_04ea2499_develop</judo-tatami-base-version>
         <judo-tatami-core-version>1.1.4.20231107_041032_332be90a_develop</judo-tatami-core-version>
-        <judo-tatami-jsl-version>1.1.4.20231111_041118_69c84651_develop</judo-tatami-jsl-version>
+        <judo-tatami-jsl-version>1.1.4.20231117_041412_4075d996_develop</judo-tatami-jsl-version>
 
-        <judo-psm-generator-sdk-core-version>1.0.0.20231115_160022_9e58e726_feature_JNG_5286_Builder_contains_relation_for_dao_create</judo-psm-generator-sdk-core-version>
+        <judo-psm-generator-sdk-core-version>1.0.0.20231117_110038_aeb8f581_feature_JNG_5286_Builder_contains_relation_for_dao_create</judo-psm-generator-sdk-core-version>
 
         <!--suppress UnresolvedMavenProperty -->
         <logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
