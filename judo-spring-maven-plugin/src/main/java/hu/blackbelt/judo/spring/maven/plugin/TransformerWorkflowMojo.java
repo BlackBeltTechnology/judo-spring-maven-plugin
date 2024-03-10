@@ -23,7 +23,6 @@ package hu.blackbelt.judo.spring.maven.plugin;
 import hu.blackbelt.judo.generator.commons.ModelGenerator;
 import hu.blackbelt.judo.generator.commons.TemplateHelperFinder;
 import hu.blackbelt.judo.meta.jsl.jsldsl.ModelDeclaration;
-import hu.blackbelt.judo.meta.jsl.jsldsl.ModelImportDeclaration;
 import hu.blackbelt.judo.meta.jsl.jsldsl.runtime.JslDslModel;
 import hu.blackbelt.judo.meta.jsl.runtime.JslParseException;
 import hu.blackbelt.judo.meta.jsl.runtime.JslParser;
@@ -57,9 +56,6 @@ import org.eclipse.xtext.util.CancelIndicator;
 import org.eclipse.xtext.validation.CheckMode;
 import org.eclipse.xtext.validation.IResourceValidator;
 import org.eclipse.xtext.validation.Issue;
-import org.jgrapht.Graph;
-import org.jgrapht.graph.DefaultEdge;
-import org.jgrapht.graph.SimpleGraph;
 
 import java.io.*;
 import java.net.*;
@@ -257,19 +253,8 @@ public class TransformerWorkflowMojo extends AbstractMojo {
 
         for (ModelDeclaration modelDeclaration : effectiveModels) {
             String modelName = modelDeclaration.getName();
-            JslDslModel jslDslModel = JslParser.getModelFromStreamSources(
-                    modelName,
-                    JslParser.collectReferencedModelDeclarations(modelDeclaration, allModelDeclcarations).stream().map(d -> d.eResource().getURI())
-                            .map(s -> new File(s.toString()).toURI())
-                            .map(s -> {
-                                try {
-                                    return new JslStreamSource(s.toURL().openStream(), org.eclipse.emf.common.util.URI.createURI("platform:/" + s.getPath()));
-                                } catch (IOException e) {
-                                    throw new RuntimeException("Could not open stream: " + s);
-                                }
-                            })
-                            .collect(Collectors.toList()));
 
+            JslDslModel jslDslModel = JslParser.getModelFromXtextResourceSet(modelDeclaration.getName(), resourceSet);
             DefaultWorkflow defaultWorkflow;
             File sdkOutputDirectory = calculateSdkOutput(modelName);
 
@@ -435,7 +420,7 @@ public class TransformerWorkflowMojo extends AbstractMojo {
         List<String> effectiveModelNames = modelNames;
 
         if (modelNames == null || modelNames.size() == 0) {
-            effectiveModelNames = getRootModelDeclarations(allModelDeclcarations)
+            effectiveModelNames = JslParser.getRootModelDeclarations(allModelDeclcarations)
                     .stream().map(m -> m.getName())
                     .collect(Collectors.toList());
 
@@ -565,34 +550,6 @@ public class TransformerWorkflowMojo extends AbstractMojo {
 
     boolean hasPostgresqlDependency(ArtifactResolver artifactResolver) throws MojoExecutionException {
         return artifactResolver.resolveArtifactFromDependencies("org.postgresql:postgresql", project.getArtifacts()) != null;
-    }
-
-    private Set<ModelDeclaration> getRootModelDeclarations(Collection<ModelDeclaration> modelDeclarations) {
-        Graph<ModelDeclaration, DefaultEdge> modelGraph = createModelGraph(modelDeclarations);
-
-        Set<ModelDeclaration> roots = new HashSet<>();
-
-        modelGraph.vertexSet().stream()
-                .filter(key -> modelGraph.incomingEdgesOf(key).size() == 0)
-                .filter(key -> modelDeclarations.contains(key))
-                .forEach(key -> roots.add(key));
-
-        return roots;
-    }
-
-    private Graph<ModelDeclaration, DefaultEdge> createModelGraph(Collection<ModelDeclaration> modelDeclarations)
-    {
-        Graph<ModelDeclaration, DefaultEdge> g = new SimpleGraph<>(DefaultEdge.class);
-
-        for (ModelDeclaration modelDeclaration : modelDeclarations) {
-            g.addVertex(modelDeclaration);
-        }
-        for (ModelDeclaration modelDeclaration : modelDeclarations) {
-            for (ModelImportDeclaration importDeclaration : modelDeclaration.getImports()) {
-                g.addEdge(modelDeclaration, importDeclaration.getModel());
-            }
-        }
-        return g;
     }
 
     private static void generateFile(String stringToWrite, File outputFile) throws MojoExecutionException {
