@@ -57,7 +57,7 @@
 
         <judo-tatami-base-version>1.1.6.20240713_041419_f69015b5_develop</judo-tatami-base-version>
         <judo-tatami-core-version>1.1.4.20240414_042056_ec303c5b_develop</judo-tatami-core-version>
-        <judo-tatami-jsl-version>1.1.4.20240723_071921_362ac305_develop</judo-tatami-jsl-version>
+        <judo-tatami-jsl-version>1.1.4.20240723_164325_6619894d_develop</judo-tatami-jsl-version>
 
         <judo-psm-generator-sdk-core-version>1.0.0.20240713_040948_2c60c63c_develop</judo-psm-generator-sdk-core-version>
 
