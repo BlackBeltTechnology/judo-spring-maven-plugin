@@ -454,6 +454,7 @@ public class TransformerWorkflowMojo extends AbstractMojo {
         HashMap effectiveTemplateParameters = new HashMap();
         effectiveTemplateParameters.put("generateOptionalTypes", "true");
         effectiveTemplateParameters.put("generatePayloadValidator", "true");
+        effectiveTemplateParameters.put("identifierType", "java.io.Serializable");
         effectiveTemplateParameters.put("apiPrefix", packagePrefix + "api");
         effectiveTemplateParameters.put("implPrefix", packagePrefix + "impl");
         effectiveTemplateParameters.put("springPrefix", packagePrefix + "spring");
