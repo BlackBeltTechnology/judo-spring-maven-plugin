@@ -41,7 +41,7 @@
         <build-helper-maven-plugin-version>3.3.0</build-helper-maven-plugin-version>
 
         <!-- Model versions -->
-        <judo-meta-jsl-version>1.0.3.20250214_165815_810527ee_develop</judo-meta-jsl-version>
+        <judo-meta-jsl-version>1.0.3.20250221_195104_381f26f8_develop</judo-meta-jsl-version>
 
         <judo-meta-rdbms-version>1.0.2.20250221_042046_220587b1_develop</judo-meta-rdbms-version>
         <judo-meta-jql-version>1.0.4.20241127_233906_fda2e24e_develop</judo-meta-jql-version>
@@ -49,17 +49,17 @@
         <judo-meta-asm-version>1.1.4.20250221_042036_05a59727_develop</judo-meta-asm-version>
         <judo-meta-expression-version>1.0.5.20250221_042820_5969a12e_develop</judo-meta-expression-version>
         <judo-meta-liquibase-version>1.0.2.20250221_042024_def21ee2_develop</judo-meta-liquibase-version>
-        <judo-dao-api-version>1.0.4.20250120_142441_62642c3f_develop</judo-dao-api-version>
-        <judo-sdk-common-version>1.0.4.20250221_042804_4dd40ff4_develop</judo-sdk-common-version>
+        <judo-dao-api-version>1.0.4.20250221_195509_0f031dbc_develop</judo-dao-api-version>
+        <judo-sdk-common-version>1.0.4.20250221_211654_deb6a59d_develop</judo-sdk-common-version>
         <judo-dispatcher-api-version>1.0.3.20241127_150146_84f2988d_develop</judo-dispatcher-api-version>
-        <judo-operation-utils-version>1.1.3.20250221_042814_61132299_develop</judo-operation-utils-version>
-        <judo-runtime-core-version>1.0.6.20250221_043813_7b9a05c1_develop</judo-runtime-core-version>
+        <judo-operation-utils-version>1.1.3.20250221_211703_c5d4490a_develop</judo-operation-utils-version>
+        <judo-runtime-core-version>1.0.6.20250221_212345_28864a6a_develop</judo-runtime-core-version>
 
-        <judo-tatami-base-version>1.1.6.20250221_043503_d89a1ca4_develop</judo-tatami-base-version>
+        <judo-tatami-base-version>1.1.6.20250221_211805_87306732_develop</judo-tatami-base-version>
         <judo-tatami-core-version>1.1.4.20250221_041410_af676eb7_develop</judo-tatami-core-version>
-        <judo-tatami-jsl-version>1.1.4.20250221_104148_e8c34e89_develop</judo-tatami-jsl-version>
+        <judo-tatami-jsl-version>1.1.4.20250221_220730_d738603e_develop</judo-tatami-jsl-version>
 
-        <judo-psm-generator-sdk-core-version>1.0.0.20250221_042951_90f5ce14_develop</judo-psm-generator-sdk-core-version>
+        <judo-psm-generator-sdk-core-version>1.0.0.20250221_211740_f37d4882_develop</judo-psm-generator-sdk-core-version>
 
         <!--suppress UnresolvedMavenProperty -->
         <logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
