@@ -38,30 +38,30 @@
         <surefire-version>3.2.5</surefire-version>
         <slf4j-version>2.0.16</slf4j-version>
 
-        <epsilon-runtime-version>2.8.0.20250601_204925_56fd7ee5_feature_JNG_6310_UpdateEpsilon</epsilon-runtime-version>
+        <epsilon-runtime-version>2.8.0.20250604_120800_93ab722e_feature_JNG_6310_UpdateEpsilon</epsilon-runtime-version>
         <antlr-runtime-version>3.2</antlr-runtime-version>
         <build-helper-maven-plugin-version>3.3.0</build-helper-maven-plugin-version>
 
         <!-- Model versions -->
-        <judo-meta-jsl-version>1.0.3.20250602_090711_ac699c33_feature_JNG_6310_UpdateEpsilon</judo-meta-jsl-version>
+        <judo-meta-jsl-version>1.0.3.20250604_124536_705a4357_feature_JNG_6310_UpdateEpsilon</judo-meta-jsl-version>
 
-        <judo-meta-rdbms-version>1.0.2.20250602_090735_ecef9ef1_feature_JNG_6310_UpdateEpsilon</judo-meta-rdbms-version>
-        <judo-meta-jql-version>1.0.4.20250602_090807_7bc1d933_feature_JNG_6310_UpdateEpsilon</judo-meta-jql-version>
-        <judo-meta-psm-version>1.3.0.20250602_090705_7981ad0b_feature_JNG_6310_UpdateEpsilon</judo-meta-psm-version>
-        <judo-meta-asm-version>1.1.4.20250602_090702_148f6b2e_feature_JNG_6310_UpdateEpsilon</judo-meta-asm-version>
-        <judo-meta-expression-version>1.0.5.20250602_091457_09e1d468_feature_JNG_6310_UpdateEpsilon</judo-meta-expression-version>
-        <judo-meta-liquibase-version>1.0.2.20250602_090720_32838559_feature_JNG_6310_UpdateEpsilon</judo-meta-liquibase-version>
-        <judo-dao-api-version>1.0.4.20250601_195940_6f6f2f06_feature_JNG_6310_UpdateEpsilon</judo-dao-api-version>
-        <judo-sdk-common-version>1.0.4.20250602_091354_e9089c56_feature_JNG_6310_UpdateEpsilon</judo-sdk-common-version>
-        <judo-dispatcher-api-version>1.0.3.20250601_195954_884c8770_feature_JNG_6310_UpdateEpsilon</judo-dispatcher-api-version>
-        <judo-operation-utils-version>1.1.3.20250602_091349_470a5ac0_feature_JNG_6310_UpdateEpsilon</judo-operation-utils-version>
-        <judo-runtime-core-version>1.0.6-SNAPSHOT</judo-runtime-core-version>
+        <judo-meta-rdbms-version>1.0.2.20250604_124550_44715f68_feature_JNG_6310_UpdateEpsilon</judo-meta-rdbms-version>
+        <judo-meta-jql-version>1.0.4.20250604_124601_c0e586a3_feature_JNG_6310_UpdateEpsilon</judo-meta-jql-version>
+        <judo-meta-psm-version>1.3.0.20250604_124553_89a572bf_feature_JNG_6310_UpdateEpsilon</judo-meta-psm-version>
+        <judo-meta-asm-version>1.1.4.20250604_124537_4f9b0b09_feature_JNG_6310_UpdateEpsilon</judo-meta-asm-version>
+        <judo-meta-expression-version>1.0.5.20250604_124912_e331eaf4_feature_JNG_6310_UpdateEpsilon</judo-meta-expression-version>
+        <judo-meta-liquibase-version>1.0.2.20250604_124544_6f8ca331_feature_JNG_6310_UpdateEpsilon</judo-meta-liquibase-version>
+        <judo-dao-api-version>1.0.4.20250604_005315_768f80d4_feature_JNG_6310_UpdateEpsilon</judo-dao-api-version>
+        <judo-sdk-common-version>1.0.4.20250604_125035_76fe3499_feature_JNG_6310_UpdateEpsilon</judo-sdk-common-version>
+        <judo-dispatcher-api-version>1.0.3.20250604_005327_6d1e7640_feature_JNG_6310_UpdateEpsilon</judo-dispatcher-api-version>
+        <judo-operation-utils-version>1.1.3.20250604_125037_50df9c88_feature_JNG_6310_UpdateEpsilon</judo-operation-utils-version>
+        <judo-runtime-core-version>1.0.6.20250604_173456_21d07cdf_feature_JNG_6310_UpdateEpsilon</judo-runtime-core-version>
 
-        <judo-tatami-base-version>1.1.6.20250602_113350_f8965406_feature_JNG_6310_UpdateEpsilon</judo-tatami-base-version>
-        <judo-tatami-core-version>1.1.4.20250601_205245_92329438_feature_JNG_6310_UpdateEpsilon</judo-tatami-core-version>
-        <judo-tatami-jsl-version>1.1.4.20250602_123155_fee06a7b_feature_JNG_6310_UpdateEpsilon</judo-tatami-jsl-version>
+        <judo-tatami-base-version>1.1.6.20250604_170926_892bb182_feature_JNG_6310_UpdateEpsilon</judo-tatami-base-version>
+        <judo-tatami-core-version>1.1.4.20250604_124343_c00f0575_feature_JNG_6310_UpdateEpsilon</judo-tatami-core-version>
+        <judo-tatami-jsl-version>1.1.4.20250604_175142_a1b955a4_feature_JNG_6310_UpdateEpsilon</judo-tatami-jsl-version>
 
-        <judo-psm-generator-sdk-core-version>1.0.0-SNAPSHOT</judo-psm-generator-sdk-core-version>
+        <judo-psm-generator-sdk-core-version>1.0.0.20250604_125133_32c11fa7_feature_JNG_6310_UpdateEpsilon</judo-psm-generator-sdk-core-version>
 
         <!--suppress UnresolvedMavenProperty -->
         <logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
@@ -178,348 +178,33 @@
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>fr.jmini.ecentral</groupId>
-                <artifactId>eclipse-platform-dependencies</artifactId>
-                <version>4.32</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-
-<!--            <dependency>-->
-<!--                <groupId>org.junit</groupId>-->
-<!--                <artifactId>junit-bom</artifactId>-->
-<!--                <version>5.13.0</version>-->
-<!--                <type>pom</type>-->
-<!--                <scope>import</scope>-->
-<!--            </dependency>-->
-
-<!--            <dependency>-->
-<!--                <groupId>org.mockito</groupId>-->
-<!--                <artifactId>mockito-bom</artifactId>-->
-<!--                <version>5.18.0</version>-->
-<!--                <scope>import</scope>-->
-<!--                <type>pom</type>-->
-<!--            </dependency>-->
-
-            <dependency>
-                <groupId>com.github.jknack</groupId>
-                <artifactId>handlebars</artifactId>
-                <version>4.3.1</version>
-<!--                <version>4.4.0</version>-->
-<!--                <exclusions>-->
-<!--                    <exclusion>-->
-<!--                        <groupId>org.slf4j</groupId>-->
-<!--                        <artifactId>slf4j-api</artifactId>-->
-<!--                    </exclusion>-->
-<!--                </exclusions>-->
+                <groupId>hu.blackbelt.judo.generator</groupId>
+                <artifactId>judo-psm-generator-sdk-core-common</artifactId>
+                <version>${judo-psm-generator-sdk-core-version}</version>
             </dependency>
 
             <dependency>
-                <groupId>org.antlr</groupId>
-                <artifactId>antlr-runtime</artifactId>
-                <version>${antlr-runtime-version}</version>
+                <groupId>hu.blackbelt.judo.generator</groupId>
+                <artifactId>judo-psm-generator-sdk-core-api</artifactId>
+                <version>${judo-psm-generator-sdk-core-version}</version>
             </dependency>
 
             <dependency>
-                <groupId>hu.blackbelt.epsilon</groupId>
-                <artifactId>epsilon-runtime-execution</artifactId>
-                <version>${epsilon-runtime-version}</version>
+                <groupId>hu.blackbelt.judo.generator</groupId>
+                <artifactId>judo-psm-generator-sdk-core-impl</artifactId>
+                <version>${judo-psm-generator-sdk-core-version}</version>
             </dependency>
 
             <dependency>
-                <groupId>hu.blackbelt.epsilon</groupId>
-                <artifactId>epsilon-runtime-osgi</artifactId>
-                <version>${epsilon-runtime-version}</version>
-            </dependency>
-
-<!--            <dependency>-->
-<!--                <groupId>org.slf4j</groupId>-->
-<!--                <artifactId>slf4j-api</artifactId>-->
-<!--                <version>${slf4j-version}</version>-->
-<!--            </dependency>-->
-
-<!--            <dependency>-->
-<!--                <groupId>org.slf4j</groupId>-->
-<!--                <artifactId>jul-to-slf4j</artifactId>-->
-<!--                <version>${slf4j-version}</version>-->
-<!--            </dependency>-->
-<!--            <dependency>-->
-<!--                <groupId>org.slf4j</groupId>-->
-<!--                <artifactId>jcl-over-slf4j</artifactId>-->
-<!--                <version>${slf4j-version}</version>-->
-<!--            </dependency>-->
-
-            <dependency>
-                <groupId>org.eclipse.emf</groupId>
-                <artifactId>org.eclipse.emf.ecore</artifactId>
-                <version>2.38.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.eclipse.emf</groupId>
-                <artifactId>org.eclipse.emf.common</artifactId>
-                <version>2.41.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.eclipse.emf</groupId>
-                <artifactId>org.eclipse.emf.ecore.xmi</artifactId>
+                <groupId>hu.blackbelt.judo.generator</groupId>
+                <artifactId>judo-psm-generator-sdk-core-spring</artifactId>
+                <version>${judo-psm-generator-sdk-core-version}</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.meta</groupId>
                 <artifactId>hu.blackbelt.judo.meta.jsl.model</artifactId>
                 <version>${judo-meta-jsl-version}</version>
-<!--                <exclusions>-->
-<!--                    <exclusion>-->
-<!--                        <groupId>org.slf4j</groupId>-->
-<!--                        <artifactId>slf4j-api</artifactId>-->
-<!--                    </exclusion>-->
-<!--                </exclusions>-->
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.meta</groupId>
-                <artifactId>hu.blackbelt.judo.meta.psm.model</artifactId>
-                <version>${judo-meta-psm-version}</version>
-<!--                <exclusions>-->
-<!--                    <exclusion>-->
-<!--                        <groupId>org.slf4j</groupId>-->
-<!--                        <artifactId>slf4j-api</artifactId>-->
-<!--                    </exclusion>-->
-<!--                </exclusions>-->
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.meta</groupId>
-                <artifactId>hu.blackbelt.judo.meta.asm.model</artifactId>
-                <version>${judo-meta-asm-version}</version>
-<!--                <exclusions>-->
-<!--                    <exclusion>-->
-<!--                        <groupId>org.slf4j</groupId>-->
-<!--                        <artifactId>slf4j-api</artifactId>-->
-<!--                    </exclusion>-->
-<!--                </exclusions>-->
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.meta</groupId>
-                <artifactId>hu.blackbelt.judo.meta.rdbms.model</artifactId>
-                <version>${judo-meta-rdbms-version}</version>
-<!--                <exclusions>-->
-<!--                    <exclusion>-->
-<!--                        <groupId>org.slf4j</groupId>-->
-<!--                        <artifactId>slf4j-api</artifactId>-->
-<!--                    </exclusion>-->
-<!--                </exclusions>-->
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.meta</groupId>
-                <artifactId>hu.blackbelt.judo.meta.rdbms.osgi</artifactId>
-                <version>${judo-meta-rdbms-version}</version>
-<!--                <exclusions>-->
-<!--                    <exclusion>-->
-<!--                        <groupId>org.slf4j</groupId>-->
-<!--                        <artifactId>slf4j-api</artifactId>-->
-<!--                    </exclusion>-->
-<!--                </exclusions>-->
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.meta</groupId>
-                <artifactId>hu.blackbelt.judo.meta.jql.model</artifactId>
-                <version>${judo-meta-jql-version}</version>
-<!--                <exclusions>-->
-<!--                    <exclusion>-->
-<!--                        <groupId>org.slf4j</groupId>-->
-<!--                        <artifactId>slf4j-api</artifactId>-->
-<!--                    </exclusion>-->
-<!--                </exclusions>-->
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.meta</groupId>
-                <artifactId>hu.blackbelt.judo.meta.jql.osgi</artifactId>
-                <version>${judo-meta-jql-version}</version>
-<!--                <exclusions>-->
-<!--                    <exclusion>-->
-<!--                        <groupId>org.slf4j</groupId>-->
-<!--                        <artifactId>slf4j-api</artifactId>-->
-<!--                    </exclusion>-->
-<!--                </exclusions>-->
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.meta</groupId>
-                <artifactId>hu.blackbelt.judo.meta.expression.model</artifactId>
-                <version>${judo-meta-expression-version}</version>
-<!--                <exclusions>-->
-<!--                    <exclusion>-->
-<!--                        <groupId>org.slf4j</groupId>-->
-<!--                        <artifactId>slf4j-api</artifactId>-->
-<!--                    </exclusion>-->
-<!--                </exclusions>-->
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.meta</groupId>
-                <artifactId>hu.blackbelt.judo.meta.expression.osgi</artifactId>
-                <version>${judo-meta-expression-version}</version>
-<!--                <exclusions>-->
-<!--                    <exclusion>-->
-<!--                        <groupId>org.slf4j</groupId>-->
-<!--                        <artifactId>slf4j-api</artifactId>-->
-<!--                    </exclusion>-->
-<!--                </exclusions>-->
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.meta</groupId>
-                <artifactId>hu.blackbelt.judo.meta.expression.builder.jql</artifactId>
-                <version>${judo-meta-expression-version}</version>
-<!--                <exclusions>-->
-<!--                    <exclusion>-->
-<!--                        <groupId>org.slf4j</groupId>-->
-<!--                        <artifactId>slf4j-api</artifactId>-->
-<!--                    </exclusion>-->
-<!--                </exclusions>-->
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.meta</groupId>
-                <artifactId>hu.blackbelt.judo.meta.liquibase.model</artifactId>
-                <version>${judo-meta-liquibase-version}</version>
-<!--                <exclusions>-->
-<!--                    <exclusion>-->
-<!--                        <groupId>org.slf4j</groupId>-->
-<!--                        <artifactId>slf4j-api</artifactId>-->
-<!--                    </exclusion>-->
-<!--                </exclusions>-->
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.meta</groupId>
-                <artifactId>hu.blackbelt.judo.meta.liquibase.osgi</artifactId>
-                <version>${judo-meta-liquibase-version}</version>
-<!--                <exclusions>-->
-<!--                    <exclusion>-->
-<!--                        <groupId>org.slf4j</groupId>-->
-<!--                        <artifactId>slf4j-api</artifactId>-->
-<!--                    </exclusion>-->
-<!--                </exclusions>-->
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo</groupId>
-                <artifactId>judo-dao-api</artifactId>
-                <version>${judo-dao-api-version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo</groupId>
-                <artifactId>judo-sdk-common</artifactId>
-                <version>${judo-sdk-common-version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo</groupId>
-                <artifactId>judo-dispatcher-api</artifactId>
-                <version>${judo-dispatcher-api-version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo</groupId>
-                <artifactId>judo-operation-utils</artifactId>
-                <version>${judo-operation-utils-version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.tatami</groupId>
-                <artifactId>judo-tatami-asm2expression</artifactId>
-                <version>${judo-tatami-base-version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.tatami</groupId>
-                <artifactId>judo-tatami-asm2rdbms</artifactId>
-                <version>${judo-tatami-base-version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.tatami</groupId>
-                <artifactId>judo-tatami-asm2sdk</artifactId>
-                <version>${judo-tatami-base-version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.tatami</groupId>
-                <artifactId>judo-tatami-psm2asm</artifactId>
-                <version>${judo-tatami-base-version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.tatami</groupId>
-                <artifactId>judo-tatami-psm2measure</artifactId>
-                <version>${judo-tatami-base-version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.tatami</groupId>
-                <artifactId>judo-tatami-rdbms2liquibase</artifactId>
-                <version>${judo-tatami-base-version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.tatami</groupId>
-                <artifactId>judo-tatami-psm-validation</artifactId>
-                <version>${judo-tatami-base-version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.tatami</groupId>
-                <artifactId>judo-tatami-asm-validation</artifactId>
-                <version>${judo-tatami-base-version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.tatami</groupId>
-                <artifactId>judo-tatami-expression-asm-validation</artifactId>
-                <version>${judo-tatami-base-version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.tatami</groupId>
-                <artifactId>judo-tatami-expression-psm-validation</artifactId>
-                <version>${judo-tatami-base-version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.epsilon</groupId>
-                <artifactId>epsilon-runtime-execution</artifactId>
-                <version>${epsilon-runtime-version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.epsilon</groupId>
-                <artifactId>epsilon-runtime-osgi</artifactId>
-                <version>${epsilon-runtime-version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.tatami</groupId>
-                <artifactId>judo-tatami-core</artifactId>
-                <version>${judo-tatami-core-version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>org.hamcrest</groupId>
-                <artifactId>hamcrest-library</artifactId>
-                <version>2.2</version>
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.tatami</groupId>
-                <artifactId>judo-tatami-jsl-jsl2psm</artifactId>
-                <version>${judo-tatami-jsl-version}</version>
             </dependency>
 
             <dependency>
@@ -527,86 +212,11 @@
                 <artifactId>judo-tatami-jsl-workflow</artifactId>
                 <version>${judo-tatami-jsl-version}</version>
             </dependency>
-
-            <dependency>
-                <groupId>org.ops4j.pax.tinybundles</groupId>
-                <artifactId>tinybundles</artifactId>
-                <version>3.0.0</version>
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.bundles.throwing-function</groupId>
-                <artifactId>com.pivovarit.throwing-function</artifactId>
-                <version>1.5.1_1</version>
-            </dependency>
-
         </dependencies>
     </dependencyManagement>
     <build>
         <pluginManagement>
             <plugins>
-                <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-compiler-plugin</artifactId>
-                    <version>3.13.0</version>
-                </plugin>
-
-                <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-resources-plugin</artifactId>
-                    <version>3.1.0</version>
-                </plugin>
-
-                <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-install-plugin</artifactId>
-                    <version>2.5.2</version>
-                </plugin>
-
-                <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-deploy-plugin</artifactId>
-                    <version>2.8.2</version>
-                </plugin>
-
-
-                <plugin>
-                    <groupId>org.codehaus.mojo</groupId>
-                    <artifactId>build-helper-maven-plugin</artifactId>
-                    <version>${build-helper-maven-plugin-version}</version>
-                </plugin>
-
-                <plugin>
-                    <groupId>org.jacoco</groupId>
-                    <artifactId>jacoco-maven-plugin</artifactId>
-                    <version>${jacoco.version}</version>
-                </plugin>
-
-                <plugin>
-                    <groupId>org.sonarsource.scanner.maven</groupId>
-                    <artifactId>sonar-maven-plugin</artifactId>
-                    <version>${sonar-maven-plugin-version}</version>
-                </plugin>
-
-<!--                <plugin>-->
-<!--                    <artifactId>maven-surefire-plugin</artifactId>-->
-<!--                    <version>${surefire-version}</version>-->
-<!--                    <configuration>-->
-<!--                        <argLine>-Dfile.encoding=UTF-8</argLine>-->
-<!--                        <trimStackTrace>false</trimStackTrace>-->
-<!--                        <systemPropertyVariables>-->
-<!--                            <logback.configurationFile>${logback-test-config}</logback.configurationFile>-->
-<!--                        </systemPropertyVariables>-->
-<!--                        <argLine>-->
-<!--                            -Dfile.encoding=UTF-8-->
-<!--                            &#45;&#45;add-opens java.base/java.lang=ALL-UNNAMED-->
-<!--                            &#45;&#45;add-opens java.base/java.util=ALL-UNNAMED-->
-<!--                            &#45;&#45;add-opens java.base/java.time=ALL-UNNAMED-->
-<!--                        </argLine>-->
-<!--                        <trimStackTrace>false</trimStackTrace>-->
-<!--                    </configuration>-->
-<!--                </plugin>-->
-
                 <plugin>
                     <groupId>org.apache.felix</groupId>
                     <artifactId>maven-bundle-plugin</artifactId>
@@ -670,7 +280,7 @@
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>flatten-maven-plugin</artifactId>
-                <version>1.1.0</version>
+                <version>1.7.0</version>
                 <configuration>
                     <updatePomFile>true</updatePomFile>
                     <flattenMode>resolveCiFriendliesOnly</flattenMode>
@@ -812,7 +422,7 @@
                     <plugin>
                         <groupId>org.simplify4u.plugins</groupId>
                         <artifactId>sign-maven-plugin</artifactId>
-                        <version>1.0.1</version>
+                        <version>1.1.0</version>
                         <executions>
                             <execution>
                                 <goals>
