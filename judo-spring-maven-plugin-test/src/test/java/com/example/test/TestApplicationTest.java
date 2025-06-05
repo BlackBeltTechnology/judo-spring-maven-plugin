@@ -24,15 +24,18 @@ import hu.blackbelt.judo.api.test.test.person.Person;
 import hu.blackbelt.judo.api.test.test.person.PersonForCreate;
 import hu.blackbelt.judo.api.test.test.person.PersonDao;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-@SpringBootTest
-class TestApplicationTests {
+@ExtendWith(SpringExtension.class)
+@SpringBootTest(useMainMethod = SpringBootTest.UseMainMethod.ALWAYS)
+class TestApplicationTest {
 
     @Autowired
     PersonDao personDao;
