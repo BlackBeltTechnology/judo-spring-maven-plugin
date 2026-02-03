@@ -177,6 +177,15 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- Eclipse Platform BOM to control Eclipse dependency versions -->
+            <dependency>
+                <groupId>fr.jmini.ecentral</groupId>
+                <artifactId>eclipse-platform-dependencies</artifactId>
+                <version>4.18</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
             <dependency>
                 <groupId>hu.blackbelt.judo.generator</groupId>
                 <artifactId>judo-psm-generator-sdk-core-common</artifactId>
