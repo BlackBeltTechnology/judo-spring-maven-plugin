@@ -107,7 +107,7 @@ gitDiagram
     branch release/1.0
     checkout release/1.0
     commit id: "stabilize"
-    checkout main
+    checkout master
     merge release/1.0 id: "v1.0"
     checkout develop
     merge release/1.0
