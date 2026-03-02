@@ -8,7 +8,7 @@
 **Build System:** Maven 3.9.4+ with flatten-maven-plugin for CI-friendly versioning
 
 1. A Maven plugin that transforms JUDO Specification Language (JSL) domain models into Spring Boot application code during `generate-sources` phase
-2. Executes a multi-step model pipeline: JSL → PSM (Platform-Specific Model) → ASM (Abstract Semantic Model) → RDBMS → Liquibase changelogs
+2. Executes a multi-step model pipeline: JSL → PSM (Platform-Specific Model) → ASM (Architecture Specific Model) → RDBMS → Liquibase changelogs
 3. Generates typed SDK code (DAO modules, API interfaces, implementations, Spring configuration) using Handlebars templates from configurable cartridge artifacts
 4. Supports multiple database dialects (HSQLDB, PostgreSQL) with per-dialect RDBMS schema and Liquibase migration generation
 5. Resolves models from local sources and Maven dependencies, with artifact extraction from JAR/ZIP/TAR archives
