@@ -31,6 +31,14 @@ Key facts:
 
 - [judo-spring-maven-plugin-test/pom.xml](judo-spring-maven-plugin-test/pom.xml): Integration test project with a Spring Boot application exercising the plugin against a sample Test.jsl model
 
+## Depends on
+
+- [judo-meta-jsl](../../models/judo-meta-jsl): models/judo-meta-jsl
+- [judo-meta-psm](../../models/judo-meta-psm): models/judo-meta-psm
+- [judo-runtime-core](../../runtime/judo-runtime-core): runtime/judo-runtime-core
+- [judo-tatami-jsl](../../runtime/judo-tatami-jsl): runtime/judo-tatami-jsl
+- [judo-psm-generator-sdk-core](../../template/judo-psm-generator-sdk-core): template/judo-psm-generator-sdk-core
+
 ## Optional
 
 - [.github/CIFLOW.md](.github/CIFLOW.md): CI/CD workflow documentation with diagrams
