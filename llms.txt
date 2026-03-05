@@ -1,0 +1,48 @@
+# JUDO Spring Maven Plugin
+
+> A Maven plugin that transforms JUDO Specification Language (JSL) domain models into Spring Boot application code, generating persistence DAOs, typed SDK classes, and Liquibase database migration scripts at build time.
+
+Key facts:
+- Java 21, Maven 3.9.4+ with CI-friendly `${revision}` versioning
+- Multi-module Maven project with 3 modules (plugin, engine, test)
+- Model transformation pipeline: JSL → PSM (Platform-Specific Model) → ASM (Architecture-Specific Model) → RDBMS → Liquibase
+- Code generation via Handlebars templates from configurable cartridge artifacts
+- Built on Eclipse Xtext (JSL parsing), Eclipse EMF (model representation), and JUDO Tatami (transformation orchestration)
+- Supports HSQLDB and PostgreSQL database dialects with auto-detection
+- Spring Boot 3.5.0 / Spring Framework 6.2.7 in test module
+- License: Eclipse Public License 2.0 (EPL-2.0)
+
+## Docs
+
+- [README.md](README.md): Project overview, module structure, transformation pipeline, key plugin parameters, and build commands
+- [AGENTS.md](AGENTS.md): Comprehensive developer guide with directory structure, technology stack, build commands, and coding conventions
+- [CONTRIBUTING.md](CONTRIBUTING.md): Development setup, branching model, and PR submission guidelines
+- [docs/pages/judo-spring-maven-plugin.adoc](docs/pages/judo-spring-maven-plugin.adoc): Full plugin parameter reference documentation
+
+## Modules — Plugin
+
+- [judo-spring-maven-plugin/pom.xml](judo-spring-maven-plugin/pom.xml): Main Maven plugin module containing TransformerWorkflowMojo — orchestrates the full JSL-to-SDK transformation pipeline, resolves artifacts, scans resources
+
+## Modules — Infrastructure
+
+- [judo-spring-maven-plugin-engine/pom.xml](judo-spring-maven-plugin-engine/pom.xml): OSGi bundle placeholder for engine infrastructure dependencies and Epsilon transformation scripts
+
+## Modules — Test
+
+- [judo-spring-maven-plugin-test/pom.xml](judo-spring-maven-plugin-test/pom.xml): Integration test project with a Spring Boot application exercising the plugin against a sample Test.jsl model
+
+## Depends on
+
+- [judo-meta-jsl](../../models/judo-meta-jsl): JSL language toolchain — grammar, parser, validator, code generator, and LSP servers
+- [judo-meta-psm](../../models/judo-meta-psm): PSM metamodel — foundational platform-specific data model
+- [judo-runtime-core](../../runtime/judo-runtime-core): Multi-module runtime engine — data access, business logic, REST, and security
+- [judo-tatami-jsl](../../runtime/judo-tatami-jsl): JSL-to-runtime model transformation engine (PSM, ASM, UI, RDBMS, etc.)
+- [judo-psm-generator-sdk-core](../../template/judo-psm-generator-sdk-core): Generates SDK core layer — DAOs, DTOs, builders, and DI wiring from PSM
+
+## Optional
+
+- [.github/CIFLOW.md](.github/CIFLOW.md): CI/CD workflow documentation with diagrams
+- [.github/workflows/](.github/workflows/): GitHub Actions CI/CD pipeline definitions
+- [LICENSE.txt](LICENSE.txt): EPL-2.0 license text
+- [RELEASE-NOTES.md](RELEASE-NOTES.md): Release notes and changelog
+- [logback-test.xml](logback-test.xml): Logging configuration for test execution
