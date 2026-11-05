@@ -59,9 +59,9 @@
 
         <judo-tatami-base-version>1.1.6.20261104_004642_efa27143_feature_JNG_6349_AddZetaValidatiob</judo-tatami-base-version>
         <judo-tatami-core-version>1.1.4.20261103_232959_4c567754_feature_JNG_6349_AddZetaValidatiob</judo-tatami-core-version>
-        <judo-tatami-jsl-version>1.1.4.20261104_005809_ec0720a5_feature_JNG_6349_AddZetaValidatiob</judo-tatami-jsl-version>
+        <judo-tatami-jsl-version>1.1.4.20261105_085914_c968cba3_feature_JNG_6349_AddZetaValidatiob</judo-tatami-jsl-version>
 
-        <judo-psm-generator-sdk-core-version>1.0.0.20261104_004630_48d4a1ce_feature_JNG_6349_AddZetaValidatiob</judo-psm-generator-sdk-core-version>
+        <judo-psm-generator-sdk-core-version>1.0.0.20261105_084608_6d9755c7_feature_JNG_6349_AddZetaValidatiob</judo-psm-generator-sdk-core-version>
 
         <!--suppress UnresolvedMavenProperty -->
         <logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
