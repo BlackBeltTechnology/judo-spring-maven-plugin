@@ -55,6 +55,25 @@
                             <goal>transformerWorkflow</goal>
                         </goals>
                     </execution>
+                    <!-- TP-7: second model with ignoreAsm2Query=true; no *-query.model must be produced for it -->
+                    <execution>
+                        <id>test-judo-spring-maven-plugin-ignore-asm2query</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>transformerWorkflow</goal>
+                        </goals>
+                        <configuration>
+                            <modelNames>
+                                <modelName>NoQuery</modelName>
+                            </modelNames>
+                            <sources>
+                                <source>${project.basedir}/src/test/model-no-query</source>
+                            </sources>
+                            <destination>${project.basedir}/target/ignore-asm2query/model</destination>
+                            <liquibaseFile>${project.basedir}/target/ignore-asm2query/db/changelog/db.changelog-master.yaml</liquibaseFile>
+                            <ignoreAsm2Query>true</ignoreAsm2Query>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
 
