@@ -1,0 +1,7 @@
+model NoQuery;
+import judo::types;
+
+entity Item {
+    field String name;
+    field String label <= self.name + "!";
+}

@@ -48,9 +48,12 @@ optional because each carries a default — the defaults are the contract:
 Per-step skips are exposed as `ignoreJsl2Psm`, `ignoreJsl2PsmTrace`,
 `ignorePsm2Asm`, `ignorePsm2AsmTrace`, `ignorePsm2Measure`,
 `ignorePsm2MeasureTrace`, `ignoreAsm2Rdbms`, `ignoreAsm2RdbmsTrace`,
-`ignoreRdbms2Liquibase`, `ignoreAsm2Expression` — the `*Trace` flags default to
-`true` (traces are opt-in), the transformation flags to `false` except
-`ignoreAsm2RdbmsTrace`.
+`ignoreRdbms2Liquibase`, `ignoreAsm2Expression`, `ignoreAsm2Query` — the `*Trace`
+flags default to `true` (traces are opt-in), the transformation flags to `false`
+except `ignoreAsm2RdbmsTrace`. `ignoreAsm2Query` (property `ignoreAsm2Query`,
+default `false`) is passed to `DefaultWorkflowSetupParameters.ignoreAsm2Query`;
+unset → `<name>-query.model` is saved to `destination`, `true` → no query model.
+See change: persisted-query-model.
 
 **What the goal does.** It transforms JSL → PSM → ASM → RDBMS → Liquibase
 changelogs, then generates typed SDK code (DAO modules, API interfaces,
@@ -72,7 +75,7 @@ three `<modules>`, in reactor order.
 |---|---|
 | `judo-spring-maven-plugin-engine` | Built first as an OSGi bundle so the plugin module can depend on it: it exists to carry the engine-side transitive dependency closure and the Epsilon transformation scripts into the plugin's classpath. Its Java content is a single placeholder type — the bundle's payload is its dependencies and resources, not its code. |
 | `judo-spring-maven-plugin` | The plugin itself, packaging `maven-plugin`; `maven-plugin-plugin` 3.15.1 generates the descriptor. Holds `TransformerWorkflowMojo` (the goal above), an artifact resolver for the `mvn:` URL scheme, a `DialectParam` config bean exposing per-dialect `rdbms`/`liquibase`/`asm2rdbmsTrace` output paths, and a classpath resource scanner used to enumerate model files inside dependency archives. Ships the m2e lifecycle mapping and the `judo-spring` Plexus lifecycle described above. |
-| `judo-spring-maven-plugin-test` | Packaging `jar`; the end-to-end proof. A Spring Boot application is built from a sample JSL model under `src/main/resources/model`, and `maven-verifier-plugin` asserts — via the module's `verification.xml` — that specific generated SDK files exist and contain the expected class references. This is an integration harness, not a unit-test module. |
+| `judo-spring-maven-plugin-test` | Packaging `jar`; the end-to-end proof. A Spring Boot application is built from a sample JSL model under `src/main/resources/model`, and `maven-verifier-plugin` asserts — via the module's `verification.xml` — that specific generated SDK files exist and contain the expected class references. This is an integration harness, not a unit-test module. A second `transformerWorkflow` execution (`test-judo-spring-maven-plugin-ignore-asm2query`, model `NoQuery` from `src/test/model-no-query/NoQuery.jsl`, `ignoreAsm2Query=true`, destination `target/ignore-asm2query/model`) plus `IgnoreAsm2QueryTest` prove the default run saves `Test-query.model` and the ignore run saves no `*-query.model` (TP-7). See change: persisted-query-model. |
 
 `docs/` holds the AsciiDoc plugin reference (`docs/pages/judo-spring-maven-plugin.adoc`
 is the full parameter reference). `.github/workflows/` holds CI. `.mvn/` holds
