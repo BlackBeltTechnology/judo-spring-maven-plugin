@@ -131,6 +131,9 @@ public class TransformerWorkflowMojo extends AbstractMojo {
     @Parameter(property = "ignoreAsm2Expression", defaultValue = "false")
     public Boolean ignoreAsm2Expression = false;
 
+    @Parameter(property = "ignoreAsm2Query", defaultValue = "false")
+    public Boolean ignoreAsm2Query = false;
+
     @Parameter(property = "destination", defaultValue = "${project.basedir}/target/generated-sources/model")
     public File destination;
 
@@ -273,6 +276,7 @@ public class TransformerWorkflowMojo extends AbstractMojo {
                             .ignorePsm2Measure(ignorePsm2Measure)
                             .ignoreAsm2Rdbms(ignoreAsm2Rdbms)
                             .ignoreAsm2Expression(ignoreAsm2Expression)
+                            .ignoreAsm2Query(ignoreAsm2Query)
                             .ignoreRdbms2Liquibase(ignoreRdbms2Liquibase)
                             .ignorePsm2AsmTrace(ignorePsm2AsmTrace)
                             .ignoreAsm2RdbmsTrace(ignoreAsm2RdbmsTrace)
