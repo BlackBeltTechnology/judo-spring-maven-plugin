@@ -154,7 +154,6 @@ flowchart TD
 | Workflow | Purpose |
 |----------|---------|
 | `bump-version.yml` | Manages version number updates for next development cycle |
-| `build-dependabot.yml` | Runs build verification on Dependabot PRs |
 | `jira-description-to-pr.yml` | Syncs JIRA issue descriptions to GitHub PR bodies |
 | `delete-old-draft-releases.yml` | Cleans up old draft GitHub releases |
 | `sync-labels.yml` | Synchronizes GitHub issue/PR labels |
