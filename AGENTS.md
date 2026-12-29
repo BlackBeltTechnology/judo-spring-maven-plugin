@@ -118,15 +118,16 @@ configured by the repo-root `logback-test.xml` (INFO, console appender).
 - **Handlebars 4.4.0** — template engine
 - **Google Guice 5.1.0** — DI in the generator infrastructure
 - **Apache Commons Compress 1.20** — JAR/ZIP/TAR/BZ2 handling for artifact extraction
-- **Lombok 1.18.34** — `@Builder`, `@Slf4j`, `@SneakyThrows`, `@NonNull`, `@AllArgsConstructor`
+- **Lombok 1.18.48** — `@Builder`, `@Slf4j`, `@SneakyThrows`, `@NonNull`, `@AllArgsConstructor`
 - Maven APIs: `maven-plugin-api`, `maven-plugin-annotations`, `maven-core`,
   `maven-project`, `maven-artifact`
 
 ### Build & quality
 - **Maven 3.9.4+** with `flatten-maven-plugin` 1.7.0 for `${revision}` versioning
-- **JaCoCo 0.8.12**, **SonarQube** (develop branch only, `sonar-maven-plugin` 3.9.1)
+- **JaCoCo 0.8.16**, **SonarQube** (develop branch only, `sonar-maven-plugin` 3.9.1)
 - **Maven Surefire 3.2.5**, **Maven Plugin Plugin 3.15.1** (descriptor generation)
 - **Lombok Maven Plugin 1.18.20.0** — delombok for Javadoc
+- `maven-compiler-plugin` — `<proc>full</proc>` in root `pluginManagement`; JDK 23+ skips Lombok without it
 
 ### Runtime (test module)
 - **Spring Boot 3.5.0** / **Spring Framework 6.2.7**
