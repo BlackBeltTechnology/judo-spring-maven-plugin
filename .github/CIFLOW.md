@@ -92,7 +92,7 @@ flowchart TD
     DevCheck -->|No| Done["Done"]
 ```
 
-**Key steps:** checkout, JDK 21 setup, Maven build with `deploy`, artifact signing (`-Psign-artifacts`), deploy to Judong Nexus (`-Prelease-judong`), optional Sonar analysis (develop only), Discord notification.
+**Key steps:** checkout, JDK 25 setup, Maven build with `deploy`, artifact signing (`-Psign-artifacts`), deploy to Judong Nexus (`-Prelease-judong`), optional Sonar analysis (develop only), Discord notification.
 
 **Runtime:** `judong` self-hosted runner, 30-minute timeout.
 
