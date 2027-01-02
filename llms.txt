@@ -3,7 +3,7 @@
 > A Maven plugin that transforms JUDO Specification Language (JSL) domain models into Spring Boot application code, generating persistence DAOs, typed SDK classes, and Liquibase database migration scripts at build time.
 
 Key facts:
-- Java 21, Maven 3.9.4+ with CI-friendly `${revision}` versioning
+- Java 21 (built on JDK 25), Maven 3.9.4+ with CI-friendly `${revision}` versioning
 - Multi-module Maven project with 3 modules (plugin, engine, test)
 - Model transformation pipeline: JSL → PSM (Platform-Specific Model) → ASM (Architecture-Specific Model) → RDBMS → Liquibase
 - Code generation via Handlebars templates from configurable cartridge artifacts

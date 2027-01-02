@@ -77,7 +77,7 @@ mvn clean package -DskipTests   # Build without tests
 mvn -DskipModules=true clean install  # Parent POM only
 ```
 
-> **Note:** Java 21 is required. JVM options are configured in `.mvn/jvm.config` (`-Xms1024m -Xmx2048m`).
+> **Note:** Build with JDK 25; the code targets Java 21. JVM options are configured in `.mvn/jvm.config` (`-Xms1024m -Xmx2048m`).
 
 ## Key Dependencies
 
