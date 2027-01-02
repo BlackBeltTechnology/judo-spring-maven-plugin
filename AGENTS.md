@@ -64,7 +64,7 @@ and from Maven dependencies, extracting entries out of JAR/ZIP/TAR archives.
 
 **Repository:** BlackBeltTechnology/judo-spring-maven-plugin ·
 **License:** EPL-2.0 (dual: `SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0`) ·
-**Java:** 21 · **Maven:** 3.9.4+ with `flatten-maven-plugin` CI-friendly versioning.
+**Java:** 21 bytecode, built on JDK 25 · **Maven:** 3.9.4+ with `flatten-maven-plugin` CI-friendly versioning.
 
 ## Reactor map
 
@@ -127,7 +127,7 @@ configured by the repo-root `logback-test.xml` (INFO, console appender).
 - **JaCoCo 0.8.16**, **SonarQube** (develop branch only, `sonar-maven-plugin` 3.9.1)
 - **Maven Surefire 3.2.5**, **Maven Plugin Plugin 3.15.1** (descriptor generation)
 - **Lombok Maven Plugin 1.18.20.0** — delombok for Javadoc
-- `maven-compiler-plugin` — `<proc>full</proc>` in root `pluginManagement`; JDK 23+ skips Lombok without it
+- `maven-compiler-plugin` — `<release>21</release>` and `<proc>full</proc>` in root `pluginManagement`; JDK 23+ skips Lombok without `proc`. Do not use property `maven.compiler.release`: `maven-javadoc-plugin` reads it and fails
 
 ### Runtime (test module)
 - **Spring Boot 3.5.0** / **Spring Framework 6.2.7**
@@ -136,7 +136,7 @@ configured by the repo-root `logback-test.xml` (INFO, console appender).
 
 ## Development environment
 
-**Required:** Java 21 JDK (Zulu distribution recommended, matching CI),
+**Required:** JDK 25 (Zulu distribution recommended, matching CI),
 Maven 3.9.4+, at least 2 GB heap (set in `.mvn/jvm.config`).
 
 **Recommended:** JIRA access for issue tracking (`JNG-xxx` ticket numbers are

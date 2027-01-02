@@ -6,7 +6,7 @@ This guide covers what you need to develop, test, and submit changes to the judo
 
 Your development environment must meet these requirements (see the parent project's [CONTRIBUTING guide](https://github.com/BlackBeltTechnology/judo-community/blob/develop/CONTRIBUTING.adoc) for full details):
 
-- **Java 21** JDK (Zulu distribution recommended, matching CI)
+- **JDK 25** (Zulu distribution recommended, matching CI; code targets Java 21)
 - **Maven 3.9.4+**
 - Sufficient memory: JVM settings in `.mvn/jvm.config` allocate up to 2 GB heap
 
