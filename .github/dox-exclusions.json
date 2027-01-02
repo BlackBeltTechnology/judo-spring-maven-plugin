@@ -1,0 +1,18 @@
+[
+  {
+    "path": "judo-spring-maven-plugin-engine/src/test/resources",
+    "reason": "Test data: input or expected output that tests read or compare"
+  },
+  {
+    "path": "judo-spring-maven-plugin-test/src/main/resources/model",
+    "reason": "Test data: input or expected output that tests read or compare"
+  },
+  {
+    "path": "judo-spring-maven-plugin-test/src/test/model-no-query",
+    "reason": "Test data: input or expected output that tests read or compare"
+  },
+  {
+    "path": "judo-spring-maven-plugin-test/src/test/resources",
+    "reason": "Test data: input or expected output that tests read or compare"
+  }
+]
